@@ -33,6 +33,9 @@ function getSel(s){return(W.day.get(s.d)||[]).find(m=>m.i===s.i)}
 const VG=()=>{const s=new Map();for(const v of S.visits)if(!v.off)s.set(v.g,(s.get(v.g)||0)+1);return s};
 let VGc=null,VGn=-1;const seenG=()=>{if(VGn!==S.visits.length||!VGc||VGc.S!==S){VGc=VG();VGc.S=S;VGn=S.visits.length}return VGc};
 const isNew=m=>!seenG().has(venue(m).g);
+/* Vereine, die ich spielen gesehen habe, egal ob daheim oder auswärts: Verein -> Anzahl */
+let SCM=null;function seenC(){const k=S.visits.length+'|'+(S.visits.length?S.visits[S.visits.length-1].i:'');if(SCM&&SCM.s===S&&SCM.k===k)return SCM.m;const m=new Map();for(const v of S.visits)if(!v.off)for(const i of[v.h,v.a])m.set(i,(m.get(i)||0)+1);SCM={s:S,k,m};return m}
+const teamSeen=i=>seenC().has(i);
 const clubSeen=i=>seenG().has(gKey(i));
 /* Bedeutung eines Spiels von 0 bis 100 */
 function heat(m){const d=derOf(m),x=(W.str[m.h]+W.str[m.a])/2;return Math.min(100,Math.round(x*.72+(d?d[3]*9:0)+(m.rn==='Finale'?18:m.rn==='Halbfinale'?10:0)+(m.k==='UCL'?8:0)))}
@@ -63,10 +66,10 @@ function runTour(p){
   return{p,vis:newV,ev,ach,goals,extra:Math.round(extra),cost:p.total+Math.round(extra),sum}}
 /* Auswertung */
 function stats(vs){const v=(vs||S.visits).filter(x=>!x.off),u=f=>new Set(v.map(f)).size;
-  const land={},clubs={};v.forEach(x=>{land[x.cc]=(land[x.cc]||0)+1;clubs[x.g]=1});
-  return{n:v.length,g:u(x=>x.g),cc:u(x=>x.cc),ders:v.filter(x=>x.der).length,dn:u(x=>x.der?x.der[0]:'')-(v.some(x=>!x.der)?1:0),goals:v.reduce((s,x)=>s+x.s[0]+x.s[1],0),km:v.reduce((s,x)=>s+x.km,0),land,lv:l=>v.filter(x=>x.lv===l).length,v}}
+  const land={},clubs={};v.forEach(x=>{land[x.cc]=(land[x.cc]||0)+1;clubs[x.h]=clubs[x.a]=1});
+  return{n:v.length,g:u(x=>x.g),vn:Object.keys(clubs).length,cc:u(x=>x.cc),ders:v.filter(x=>x.der).length,dn:u(x=>x.der?x.der[0]:'')-(v.some(x=>!x.der)?1:0),goals:v.reduce((s,x)=>s+x.s[0]+x.s[1],0),km:v.reduce((s,x)=>s+x.km,0),land,lv:l=>v.filter(x=>x.lv===l).length,v}}
 const vbOf=v=>D.C[v.h][6]==='DE'?D.C[v.h][9]:null;
-const ligaDone=l=>{const T=W.T[l],n=T.filter(clubSeen).length;return[n,T.length]};
+const ligaDone=l=>{const T=W.T[l],n=T.filter(clubSeen).length;return[n,T.length]},ligaTeams=l=>{const T=W.T[l];return[T.filter(teamSeen).length,T.length]};
 const sameDay=v=>{const c={};v.forEach(x=>c[x.d]=(c[x.d]||0)+1);return Math.max(0,...Object.values(c))};
 const ACH=[
 ['erst','Erster Ground','Das erste Spiel besucht',s=>s.n/1],['g10','Zweistellig','10 verschiedene Grounds',s=>s.g/10],['g25','Viertelhundert','25 verschiedene Grounds',s=>s.g/25],['g50','Halbes Hundert','50 verschiedene Grounds',s=>s.g/50],['g100','Hunderter-Club','100 verschiedene Grounds',s=>s.g/100],['g250','Lebenswerk','250 verschiedene Grounds',s=>s.g/250],
@@ -75,7 +78,7 @@ const ACH=[
 ['aus','Über die Grenze','Erstes Spiel im Ausland',s=>s.v.filter(x=>x.cc!=='DE').length],['c5','Fünf Fahnen','5 Länder',s=>s.cc/5],['c10','Zehn Fahnen','10 Länder',s=>s.cc/10],['c25','Halb Europa','25 Länder',s=>s.cc/25],
 ['uk','British Isles','England, Schottland, Wales, Nordirland und Irland',s=>['ENG','SCO','WAL','NIR','IRL'].filter(c=>s.land[c]).length/5],['nord','Nordlicht','Ein Spiel nördlich des Polarkreises',s=>s.v.some(x=>x.lat>66.5)?1:0],['insel','Inselhopper','Spiele auf 4 Inseln oder Inselstaaten',s=>new Set(s.v.map(x=>land(x)).filter(l=>/^(IS|FO|MT|CY|SIZ|SAR|KOR|KRE|BAL|KAN|MAD|AZO|AX|IE)$/.test(l))).size/4],['zwerg','Zwergstaaten','Andorra, San Marino, Gibraltar und Luxemburg',s=>['AND','SMR','GIB','LUX'].filter(c=>s.land[c]).length/4],
 ['alle6','Pyramide','Alle sechs deutschen Ligastufen',s=>[1,2,3,4,5,6].filter(l=>s.v.some(x=>x.lv===l&&x.c==='DE')).length/6],['land','Alle Verbände','Ein Spiel in jedem der 21 Landesverbände',s=>new Set(s.v.map(vbOf).filter(Boolean)).size/21],
-['bl','Bundesliga komplett','Alle 18 aktuellen Bundesliga-Grounds',()=>{const[a,b]=ligaDone('D1');return a/b}],['l2','2. Liga komplett','Alle aktuellen Zweitliga-Grounds',()=>{const[a,b]=ligaDone('D2');return a/b}],['l3','3. Liga komplett','Alle aktuellen Drittliga-Grounds',()=>{const[a,b]=ligaDone('D3');return a/b}],['ol','Eine Oberliga komplett','Alle Grounds einer Oberliga',()=>Math.max(...Object.keys(D.L).filter(l=>D.L[l].l===5).map(l=>{const[a,b]=ligaDone(l);return a/b}))],
+['v25','Bunter Haufen','25 verschiedene Vereine gesehen',s=>s.vn/25],['v100','Vereinsmeier','100 verschiedene Vereine gesehen',s=>s.vn/100],['v250','Wandelndes Lexikon','250 verschiedene Vereine gesehen',s=>s.vn/250],['blv','Alle Mann gesehen','Alle 18 aktuellen Bundesligisten gesehen',()=>{const[a,b]=ligaTeams('D1');return a/b}],['bl','Bundesliga komplett','Alle 18 aktuellen Bundesliga-Grounds',()=>{const[a,b]=ligaDone('D1');return a/b}],['l2','2. Liga komplett','Alle aktuellen Zweitliga-Grounds',()=>{const[a,b]=ligaDone('D2');return a/b}],['l3','3. Liga komplett','Alle aktuellen Drittliga-Grounds',()=>{const[a,b]=ligaDone('D3');return a/b}],['ol','Eine Oberliga komplett','Alle Grounds einer Oberliga',()=>Math.max(...Object.keys(D.L).filter(l=>D.L[l].l===5).map(l=>{const[a,b]=ligaDone(l);return a/b}))],
 ['d1','Derbyluft','Erstes Derby',s=>s.ders],['d10','Derbysammler','10 verschiedene Derbys',s=>s.dn/10],['d30','Derbyarchiv','30 verschiedene Derbys',s=>s.dn/30],['dint','Hexenkessel','3 große Derbys im Ausland',s=>new Set(s.v.filter(x=>x.der&&x.der[1]===3&&x.cc!=='DE').map(x=>x.der[0])).size/3],
 ['fin','Endspiel','Ein Pokalfinale',s=>s.v.filter(x=>x.rn==='Finale').length],['eur','Flutlichtabend','Ein Spiel im Europapokal',s=>s.v.filter(x=>x.c==='EU').length],
 ['tore','Torfestival','Ein Spiel mit 8 oder mehr Toren',s=>s.v.some(x=>x.s[0]+x.s[1]>=8)?1:Math.max(0,...s.v.map(x=>x.s[0]+x.s[1]))/8],['null','Geduldsprobe','Drei 0:0',s=>s.v.filter(x=>!x.s[0]&&!x.s[1]).length/3],['fam','Unter Freunden','Ein Spiel mit weniger als 60 Zuschauern',s=>s.v.some(x=>x.n<60)?1:0],['voll','Große Bühne','Ein Spiel mit mehr als 70.000 Zuschauern',s=>s.v.some(x=>x.n>70000)?1:0],

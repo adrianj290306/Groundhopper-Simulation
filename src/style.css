@@ -67,3 +67,5 @@ dialog{border:0;border-radius:16px;padding:0;width:min(640px,calc(100vw - 24px))
 #fnd{background:none;color:#fff;border-color:#5b8b91;flex:none}
 #vl{min-height:300px}
 .pg p,.pg h1,.pg h2,.ms span{overflow-wrap:anywhere}td.x .lk{overflow-wrap:break-word}.pg>*{min-width:0}
+.hk{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);vertical-align:middle}.hk.on{background:var(--ok);border-color:var(--ok);color:var(--bg)}.hk svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}td.ck2,th.ck2{text-align:center}
+@media(max-width:480px){.hs{display:none}table:has(.ck2) td.x{min-width:126px}table:has(.ck2) td.x .lk{overflow-wrap:anywhere;hyphens:auto}th.ck2,td.ck2{padding-inline:2px}th.ck2{font-size:12px}}
