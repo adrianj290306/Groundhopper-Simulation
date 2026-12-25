@@ -66,4 +66,4 @@ dialog{border:0;border-radius:16px;padding:0;width:min(640px,calc(100vw - 24px))
 @media(prefers-reduced-motion:no-preference){dialog[open]{animation:up .22s ease-out}@keyframes up{from{transform:translateY(16px)}}}
 #fnd{background:none;color:#fff;border-color:#5b8b91;flex:none}
 #vl{min-height:300px}
-.pg p,.pg h1,.pg h2,.ms span,td.x .lk{overflow-wrap:anywhere}.pg>*{min-width:0}
+.pg p,.pg h1,.pg h2,.ms span{overflow-wrap:anywhere}td.x .lk{overflow-wrap:break-word}.pg>*{min-width:0}
