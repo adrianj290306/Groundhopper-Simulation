@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await(await b.newContext({viewport:{width:1280,height:900}})).newPage();p.setDefaultTimeout(4000);const er=[];p.on('pageerror',e=>er.push(e.message+(e.stack||'').split('\n')[1]));
+await p.goto('file://'+__dirname+'/../dist/index.html');for(const q of['Köln','Frankfurt','München']){await p.fill('#s-home',q);await p.waitForTimeout(60);console.log(q,(await p.$$eval('#s-home-l li',x=>x.map(y=>y.textContent))).slice(0,4).join(' | '))}
+await p.fill('#s-home','Leipzig');await p.waitForTimeout(60);await p.click('#s-home-l button');await p.check('#s-vac');await p.selectOption('#s-dt','1');await p.click('#sf .b.p');
+await p.selectOption('#frad','250');let n=0,t=0,done=0,mode='';
+while(n++<150){if(await p.$('dialog[open]')){const h=await p.textContent('#dlt');if(/vorbei/.test(h)){console.log('Schritte',n,h,(await p.textContent('#dt')).slice(0,700));await p.screenshot({path:process.argv[2]+'/season.png'});await p.click('dialog .b.p');done=1;break}await p.click('dialog .b.p');await p.waitForTimeout(40);continue}
+ if(n%5===0){const k=['viele','derby','fern','billig'][(n/5)%4];await p.click(`#tour [data-v=${k}]`);await p.waitForTimeout(120);const s=await p.$('#tour select[data-c=mode]');if(s){if(!mode){const o=await s.$$eval('option',x=>x.map(y=>y.value+':'+y.textContent));mode=o.join(' | ');const v=o.find(x=>x.startsWith('oepnv'));if(v){await s.selectOption('oepnv');await p.waitForTimeout(100);console.log('ohne Auto:',await p.$$eval('#tour select[data-c=mode]',x=>x.map(y=>y.selectedOptions[0].textContent).join(' / ')))}}
+  if(await p.$('#go:not([disabled])')){await p.click('#go');t++;await p.waitForTimeout(80);continue}else await p.click('[data-a=clear]')}}
+ await p.click('.band [data-a=skip]');await p.waitForTimeout(25)}
+console.log('Touren',t,'Modi',mode);await p.waitForTimeout(200);console.log(await p.textContent('#stat'));
+for(const k of['C-ENG','UCL','DFB','REL','LPBE','NOR','V-BE']){await p.evaluate(()=>location.hash='ligen');await p.waitForTimeout(120);await p.selectOption('#lig',k);await p.waitForTimeout(80);console.log(k,(await p.textContent('#main .pg')).slice(-90).replace(/\s+/g,' '))}
+await p.reload();await p.waitForTimeout(900);console.log(await p.textContent('#stat'),'Fehler',er,done);await b.close()})()

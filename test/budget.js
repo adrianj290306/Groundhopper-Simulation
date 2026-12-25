@@ -1,0 +1,4 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage();p.setDefaultTimeout(4000);await p.goto('file://'+__dirname+'/../dist/index.html');await p.fill('#s-home','Kassel');await p.waitForTimeout(80);await p.click('#s-home-l button');
+const go=async(v,dt)=>{await p.fill('#s-bud',v);await p.selectOption('#s-dt',dt);await p.click('#sf [type=submit]');await p.waitForTimeout(300);return p.evaluate(()=>(document.querySelector('#s-err')||{}).textContent||'gestartet: '+document.querySelector('#stat').textContent)};
+for(const[v,d]of[['300','1'],['100','0']])console.log(v,d,await go(v,d));
+for(const l of['D1','D3','V-BE','ENG','NOR']){await p.evaluate(()=>location.hash='ligen');await p.waitForTimeout(150);await p.selectOption('#lig',l);await p.waitForTimeout(80);console.log(l,(await p.textContent('#main .pg .fl:nth-of-type(2)')).slice(-45))}await b.close()})()

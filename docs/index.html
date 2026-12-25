@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Groundhopping Simulator</title>
+<meta name="claude:search" content="Ein Groundhopping-Spiel: Fußballspiele von der Bundesliga bis zur 6. Liga und aus allen ersten Ligen Europas auswählen, Touren mit Auto, Bahn, Bus und Flug planen, Budget über die Saison einteilen, Ergebnisse sehen, Grounds, Derbys, Länder und Erfolge sammeln. Petrolfarbene Oberfläche mit Europakarte, Spielplan, Tabellen und Logbuch. Ähnlich wie Groundhopper-Apps, nur als Simulation und Managerspiel.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#072d34">
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Groundhopper">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#08262c);--ink:light-dark(#0c2f36,#e9f3f2);--mut:light-dark(#4d6a70,#9dbabd);--line:light-dark(#d5e1e1,#1d464e);--pan:light-dark(#eef5f4,#0e333b);--pet:#0b3f48;--pet2:#072d34;--cor:#ff6f59;--corT:light-dark(#bf3a26,#ff9382);--ok:light-dark(#0d6b63,#6fd3c6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;font-weight:800;text-wrap:balance}h2{font-size:26px}h3{font-size:18px}p{margin:0}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--cor);outline-offset:2px}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+.b{min-height:44px;padding:8px 16px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);font-weight:700}
+.b:hover{border-color:var(--mut)}.b.p{background:var(--cor);border-color:var(--cor);color:#2b0a04}.b.p:hover{background:#ff8a77}.b:disabled{opacity:.5;cursor:default}
+.b.s{padding:6px 12px}.b.on{background:var(--pet);border-color:var(--pet);color:#fff}
+.lk{background:none;border:0;padding:0;font-weight:700;color:inherit;text-align:left;text-decoration:underline;text-decoration-color:var(--cor);text-underline-offset:3px;min-height:32px}
+input[type=text],input[type=number],input[type=search],select{font-size:16px;min-height:44px;width:100%;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg)}
+select{padding-right:6px}.ta{width:100%;font-size:16px;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:inherit}summary{cursor:pointer;min-height:44px;padding-block:10px;font-weight:700}[hidden]{display:none!important}
+.sm{font-size:14px;font-weight:400}#dt>.st>.fl.sp h2{visibility:hidden}.mut{color:var(--mut)}.r{text-align:right}.nw{white-space:nowrap}.num{font-variant-numeric:tabular-nums}.bad{color:var(--corT);font-weight:700}.good{color:var(--ok);font-weight:700}
+.fl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}.st{display:grid;gap:12px}
+/* Kopf */
+#top{padding-top:env(safe-area-inset-top,0px);background:var(--pet2);color:#fff;position:sticky;top:0;z-index:20}#top .w{display:flex;align-items:center;gap:22px;min-height:60px}
+#top b.t{font-size:20px;font-weight:800}#stat{display:flex;gap:20px;margin-left:auto;font-size:14px}#stat div{line-height:1.15}#stat strong{display:block;font-size:17px;font-variant-numeric:tabular-nums}#stat span{color:#a9cccd}
+#nav{display:flex;gap:4px}#nav a{color:#d8eae9;text-decoration:none;font-weight:700;padding:10px 12px;border-radius:8px}#nav a[aria-current]{background:var(--cor);color:#2b0a04}
+/* Band mit Karte */
+.band{background:var(--pet);color:#fff}.band .w{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;padding-right:0;max-width:none;padding-left:max(16px,calc((100vw - 1240px)/2 + 3vw))}
+.band .l{padding-block:34px;display:grid;gap:16px;align-content:center}.band h1{font-size:clamp(32px,4.4vw,50px)}.band .mut{color:#b4d3d3}
+.band .b{background:transparent;border-color:#5b8b91;color:#fff}.band .b:hover{border-color:#fff}.band .b.p{background:var(--cor);border-color:var(--cor);color:#2b0a04}
+.map{position:relative;height:clamp(300px,42vw,430px);overflow:hidden}.map canvas{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.map .z{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}.map .z button{min-width:44px;height:44px;border-radius:8px;border:0;background:#fff;color:#0b3f48;font-weight:800;padding:0 10px}
+/* Spielplan */
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:32px;padding-block:22px 60px;align-items:start}
+.side{position:sticky;top:76px;max-height:calc(100vh - 90px);overflow:auto;background:var(--pan);border-radius:14px;padding:18px}
+.fil{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px}.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.bp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.bp .b{padding:7px 4px;line-height:1.25}.bp span{display:block}.chips .b{min-height:44px;padding:6px 13px;font-size:15px}
+.dh{margin:22px 0 2px;font-size:18px}
+.row{display:grid;grid-template-columns:54px minmax(0,1fr) auto 44px 44px;gap:4px 10px;align-items:center;border-bottom:1px solid var(--line);padding-block:8px}
+.row.sel{background:var(--pan);box-shadow:0 0 0 8px var(--pan);border-radius:2px;border-color:transparent;margin-block:8px}
+.row>b{font-size:17px;font-variant-numeric:tabular-nums}.row .m{background:none;border:0;padding:4px 0;text-align:left;min-height:44px;display:block}.row .m strong{display:block;font-size:17px;line-height:1.25}.row .m:hover strong{text-decoration:underline;text-decoration-color:var(--cor);text-underline-offset:3px}.row .m span{color:var(--mut);font-size:14px;display:block;line-height:1.35}
+.row .c{text-align:right;font-size:14px;color:var(--mut);line-height:1.3;font-variant-numeric:tabular-nums}.row .c strong{display:block;font-size:17px;color:var(--ink)}
+.ib{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);display:grid;place-items:center;padding:0}.ib:hover{border-color:var(--cor)}.ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.ib.on{background:var(--cor);border-color:var(--cor);color:#2b0a04}.ib.star{border-color:transparent;background:none}.ib.star.on{color:var(--corT)}.ib.star.on svg{fill:currentColor}
+.tg{display:inline-block!important;font-size:13px!important;font-weight:700;border-radius:5px;padding:1px 7px;margin:3px 5px 0 0;background:var(--pan);color:var(--ink)!important}.tg.d{background:#ffd9d2;color:#6b1a0c!important}.tg.v{background:none;padding-inline:0;color:var(--ok)!important}
+/* Tour */
+.leg{display:grid;grid-template-columns:52px minmax(0,1fr);gap:2px 10px;padding-block:9px;border-top:1px solid var(--line);font-size:15px}.leg b{font-variant-numeric:tabular-nums}.leg.g{background:var(--pet);color:#fff;border:0;border-radius:10px;padding:10px;margin-block:4px;grid-template-columns:44px minmax(0,1fr) 44px}.leg.g .ib{background:none;color:#fff;border-color:#5b8b91}.leg.g .mut{color:#b4d3d3}.leg select{min-height:44px;margin-top:4px;padding:4px 8px}
+.sum{display:grid;grid-template-columns:1fr auto;gap:3px 12px;font-variant-numeric:tabular-nums}.sum .t{font-size:24px;font-weight:800;border-top:2px solid var(--ink);padding-top:6px;margin-top:4px}
+.opt{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.opt label,.fil label{font-size:13px;color:var(--mut)}.opt select{padding-inline:8px 2px}
+#bar{display:none}
+/* Tabellen */
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th{font-size:14px;color:var(--mut);text-align:right;font-weight:600;padding:6px 6px}td{padding:5px 6px;border-top:1px solid var(--line);text-align:right}th.x,td.x{text-align:left}td .lk{text-decoration:none;font-weight:600;min-height:36px}td .lk:hover{text-decoration:underline}tr.fav td{background:var(--pan)}
+.pg{padding-block:28px 70px;display:grid;gap:22px}.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:34px;align-items:start}
+.ms{display:grid;grid-template-columns:minmax(0,1fr) 74px minmax(0,1fr);gap:8px;padding:0;border:0;border-top:1px solid var(--line);background:none;width:100%;min-height:44px;align-items:center;font-size:15px}.ms b{text-align:center;font-variant-numeric:tabular-nums}.ms span:first-child{text-align:right}.ms span:last-child{text-align:left}.ms:hover{background:var(--pan)}.ms.v b{color:var(--corT)}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;border-top:1px solid var(--line);padding-block:9px;align-items:center}
+.pr{height:8px;border-radius:4px;background:var(--line);overflow:hidden;position:relative}.pr i{display:block;height:100%;background:var(--cor);border-radius:4px}
+.big{display:flex;flex-wrap:wrap;gap:14px 40px}.big div{line-height:1.15}.big strong{display:block;font-size:40px;font-weight:800;font-variant-numeric:tabular-nums}
+.til{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.til div{padding:9px 11px;border-radius:8px;background:var(--pan);font-size:15px;display:flex;justify-content:space-between;gap:8px;color:var(--mut)}.til div.on{background:var(--pet);color:#fff;font-weight:700}
+.bud{height:20px;border-radius:6px;background:var(--line);position:relative}.bud i{position:absolute;inset:0 auto 0 0;background:var(--cor);border-radius:6px}.bud u{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--ink)}
+/* Fenster */
+dialog{border:0;border-radius:16px;padding:0;width:min(640px,calc(100vw - 24px));max-height:min(88vh,900px);background:var(--bg);color:var(--ink);overflow:auto}dialog::backdrop{background:#04191dcc}
+.dh1{background:var(--pet);color:#fff;padding:20px 66px 18px 22px;position:relative}.dh1 h2{font-size:25px}.dh1 .mut{color:#b4d3d3}.dh1 .ib{position:absolute;right:12px;top:12px;background:none;color:#fff;border-color:#5b8b91}.db{padding:18px 22px 24px;display:grid;gap:18px}
+.res{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px 14px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:14px}.res b{font-size:clamp(30px,8vw,44px);font-weight:800;line-height:1;white-space:nowrap}.res strong{font-size:17px;line-height:1.2}.res strong:last-of-type{text-align:left}.res>strong:first-child{text-align:right}.res p{grid-column:1/-1;text-align:center;font-size:14px;color:var(--mut)}
+#toast{width:max-content;position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:10px;font-weight:700;z-index:60;max-width:calc(100vw - 32px)}#toast:empty{display:none}
+/* Start */
+.set{padding-top:env(safe-area-inset-top,0px);background:var(--pet);color:#fff;min-height:100%}.set .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;padding-block:36px 60px;align-items:start}.set h1{font-size:clamp(36px,5vw,52px);line-height:1.05}.set form{background:var(--bg);color:var(--ink);border-radius:16px;padding:22px;display:grid;gap:18px}
+.set .map{height:clamp(220px,40vw,460px);margin-top:20px}.set label>span,.lab{display:block;font-weight:700;margin-bottom:4px}.ac{position:relative}.ac ul{position:absolute;z-index:5;left:0;right:0;top:100%;margin:4px 0 0;padding:6px;list-style:none;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;box-shadow:0 10px 30px #0004;max-height:290px;overflow:auto}.ac ul:empty{display:none}.ac li button{width:100%;min-height:44px;border:0;background:none;text-align:left;padding:6px 10px;border-radius:6px}.ac li button:hover,.ac li button.on{background:var(--pan)}
+.ck{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start;min-height:44px}.ck input{width:22px;height:22px;accent-color:var(--cor);margin:2px 0 0}
+@media(max-width:960px){.cols{grid-template-columns:minmax(0,1fr)}.side{display:none}#bar{display:flex;position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom,0px));background:var(--cor);color:#2b0a04;padding:9px 16px;align-items:center;justify-content:space-between;gap:12px;z-index:15;border:0;width:100%;text-align:left;font-weight:700;min-height:52px}#bar[hidden]{display:none}
+#nav{position:fixed;left:0;right:0;bottom:0;background:var(--pet2);z-index:20;justify-content:space-around;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}#nav a{font-size:14px;padding:12px 10px}body{padding-bottom:130px}.set~*{display:none}#toast{bottom:130px}}
+@media(max-width:760px){.band .w{grid-template-columns:minmax(0,1fr);gap:0;padding-inline:0}.band .l{padding:20px 16px 14px}.band .map{height:250px}.fil{grid-template-columns:1fr 1fr}.fil label:first-child{grid-column:1/-1}.row{grid-template-columns:46px minmax(0,1fr) auto 44px;gap:4px 8px}.row .star{display:none}.hm{display:none}.set .w{grid-template-columns:minmax(0,1fr);gap:22px;padding-block:24px 40px}.set .map{display:none}#top .w{gap:12px}#stat{gap:14px}#top b.t{font-size:17px}.big strong{font-size:32px}}
+@media(max-width:480px){#top b.t{display:none}#stat{margin:0;width:100%;justify-content:space-between}#nav a{padding:12px 7px}.set form{padding:18px 14px}.opt{grid-template-columns:1fr 1fr}.db{padding:16px}}
+@media(prefers-reduced-motion:no-preference){dialog[open]{animation:up .22s ease-out}@keyframes up{from{transform:translateY(16px)}}}
+
+</style>
+</head>
+<body>
+<header id="top" hidden><div class="w"><b class="t">Groundhopper</b><nav id="nav" aria-label="Bereiche"></nav><div id="stat"></div></div></header>
+<main id="main"><p style="padding:40px 20px">Der Spielplan wird aufgebaut …</p></main>
+<button id="bar" hidden></button>
+<dialog id="dlg" aria-labelledby="dlt"></dialog>
+<div id="toast" role="status"></div>
+<script src="data.js"></script>
+<script>
+{
+/* Spielkern: Kalender, Ligabetrieb, Pokale, Auf- und Abstieg. Alles ist aus dem Startwert (seed) berechenbar. */
+const DAY=(y,m,d)=>Math.round(Date.UTC(y,m-1,d)/864e5);
+const MD=(y,s)=>DAY(y,+s.slice(0,2),+s.slice(3));
+const WD=d=>(((d+4)%7)+7)%7;                       // 0 = Sonntag
+const satFrom=d=>d+((6-WD(d)+7)%7), tueNear=d=>{const x=(WD(d)-2+7)%7;return x<=3?d-x:d+7-x};
+const seasonStart=y=>{const d=DAY(y,7,1);return d+((5-WD(d)+7)%7)};
+const perStart=d=>{const w=WD(d);return w>=2&&w<=4?d-(w-2):d-((w-5+7)%7)};
+const perLen=s=>WD(s)===5?4:3, perNext=s=>s+perLen(s), perPrev=s=>perStart(s-1);
+function hash(...a){let h=2166136261;for(const s of a.join('|')){h^=s.charCodeAt(0);h=Math.imul(h,16777619)}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;return h>>>0}
+function rng(...a){let s=hash(...a);return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const h01=(...a)=>hash(...a)/4294967296;
+function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+const poi=(l,r)=>{let L=Math.exp(-l),k=0,p=1;do{k++;p*=r()}while(p>L&&k<14);return k-1};
+const easter=y=>{const a=y%19,b=y/100|0,c=y%100,d=b>>2,e=b%4,f=(b+8)/25|0,g=(b-f+1)/3|0,h=(19*a+b-d-g+15)%30,i=c>>2,k=c%4,l=(32+2*e+2*i-h-k)%7,m=(a+11*h+22*l)/451|0,n=h+l-7*m+114;return DAY(y,n/31|0,n%31+1)};
+const HOL={};
+function isHoliday(d){const y=new Date(d*864e5).getUTCFullYear();if(!HOL[y]){const e=easter(y);HOL[y]=new Set([DAY(y,1,1),e-2,e+1,DAY(y,5,1),e+39,e+50,DAY(y,10,3),DAY(y,12,25),DAY(y,12,26)])}return HOL[y].has(d)}
+
+/* Clubfelder */
+const cN=i=>D.C[i][0],cLat=i=>D.C[i][1],cLon=i=>D.C[i][2],cCC=i=>D.C[i][6];
+const isII=i=>D.C[i][7]>=0;                        // Index der ersten Mannschaft
+/* Kalender je Land: Start, Ende, Winterpause von/bis, Anzahl Spiele gegen jeden Gegner. cy = Kalenderjahr-Liga */
+const CAL={
+ D1:['08-18','05-15','12-21','01-07',2],D2:['07-31','05-15','12-21','01-14',2],D3:['07-31','05-15','12-21','01-14',2],
+ R:['07-24','05-15','12-14','02-10',2],O:['08-01','05-22','12-07','02-18',2],V:['08-08','05-29','12-01','02-25',2],
+ ENG:['08-15','05-22','','',2],SCO:['08-01','05-15','01-05','01-14',3],ESP:['08-15','05-22','12-23','01-01',2],ITA:['08-20','05-22','12-23','01-01',2],FRA:['08-15','05-20','12-20','01-01',2],
+ NED:['08-07','05-15','12-21','01-08',2],BEL:['07-25','05-20','12-27','01-10',2],POR:['08-08','05-15','12-24','01-01',2],AUT:['08-01','05-20','12-14','02-05',3],SUI:['07-25','05-20','12-18','01-15',3],
+ TUR:['08-08','05-20','12-22','01-14',2],GRE:['08-20','05-15','12-22','01-02',2],DEN:['07-18','05-22','12-05','02-10',3],POL:['07-18','05-20','12-08','01-30',2],CZE:['07-18','05-20','12-14','01-30',2],
+ SVK:['07-25','05-20','12-12','02-05',3],HUN:['07-25','05-20','12-16','01-28',3],CRO:['08-01','05-22','12-20','01-22',4],SVN:['07-18','05-20','12-10','02-05',4],SRB:['07-18','05-22','12-20','02-02',2],
+ ROU:['07-11','05-22','12-22','01-15',2],UKR:['08-01','05-22','12-12','02-20',2],CYP:['08-22','05-20','12-23','01-02',2],BUL:['07-18','05-22','12-12','02-05',2],BIH:['07-25','05-22','12-10','02-08',3],
+ MNE:['08-01','05-22','12-10','02-08',4],MKD:['08-08','05-20','12-08','02-10',3],ALB:['08-20','05-20','12-22','01-10',4],KOS:['08-08','05-22','12-10','02-08',4],MDA:['07-25','05-20','12-01','02-28',4],
+ LUX:['08-01','05-22','12-12','02-12',2],MLT:['08-15','04-30','12-22','01-05',2],NIR:['08-08','04-30','','',3],WAL:['08-08','04-25','','',3],ISR:['08-22','05-22','','',2],AZE:['08-15','05-22','12-22','01-20',3],
+ ARM:['08-01','05-22','12-08','02-22',3],GIB:['08-22','05-10','12-20','01-10',2],AND:['09-12','05-15','12-20','01-15',3],SMR:['08-29','04-30','12-20','01-15',2],RUS:['07-18','05-22','12-08','02-28',2],
+ NOR:['03-20','12-06','','',2,1],SWE:['04-01','11-22','','',2,1],FIN:['04-04','11-07','','',2,1],ISL:['04-10','10-24','','',2,1],IRL:['02-10','11-01','','',4,1],LVA:['03-10','11-08','','',4,1],LTU:['03-05','11-15','','',4,1],EST:['03-05','11-08','','',4,1],
+ FRO:['03-10','10-24','','',3,1],GEO:['03-05','12-05','','',4,1],BLR:['03-20','11-28','','',2,1],KAZ:['03-05','11-07','','',2,1]};
+/* Anstoßzeiten: [Tag relativ zu Samstag, Uhrzeit, Gewicht] */
+const SL=s=>s.split(';').map(x=>{const[a,b,c]=x.split(' ');return[+a,(b.slice(0,-2)|0)*60+ +b.slice(-2),+(c||1)]});
+const SLOT={D1:SL('0 1830;-1 2030;0 1530;0 1530;0 1530;0 1530;0 1530;1 1530;1 1730'),D2:SL('0 2030;-1 1830;-1 1830;0 1300;0 1300;0 1300;1 1330;1 1330;1 1330'),D3:SL('-1 1900;0 1630;1 1930;0 1400;0 1400;0 1400;0 1400;0 1400;1 1330;1 1630'),
+ R:SL('-1 1900 3;-1 1930 1;0 1400 7;0 1600 1;1 1400 3'),OB:SL('-1 1900 3;0 1400 4;0 1500 2;0 1600 2;1 1500 1'),OW:SL('0 1500 1;0 1700 1;1 1500 9;-1 1930 1'),OH:SL('-1 1930 4;0 1300 1;0 1500 2;1 1045 5;1 1500 3'),OE:SL('-1 1900 1;0 1300 1;0 1400 6;1 1400 3;1 1500 1'),ON:SL('-1 1930 2;0 1500 3;0 1600 2;1 1400 2;1 1500 5'),OS:SL('-1 1930 1;0 1400 2;0 1530 5;0 1630 2;1 1500 4'),
+ def:SL('-1 1900 1;0 1500 3;0 1730 2;0 2000 1;1 1500 2;1 1730 2'),ENG:SL('0 1730;0 1230;1 1630;-1 2000;1 1400;1 1400;0 1500;0 1500;0 1500;0 1500'),SCO:SL('0 1230 1;0 1500 5;1 1500 1'),ESP:SL('0 2100;1 2100;0 1830;1 1615;0 1615;1 1400;0 1400;-1 2100;2 2100;1 1830'),
+ ITA:SL('1 2045;0 2045;0 1800;1 1800;1 1500;1 1500;1 1230;0 1500;-1 2045;2 2045'),FRA:SL('1 2045;0 2105;-1 2045;0 1700;1 1500;0 1900;1 1715;1 1715;1 1715'),NED:SL('-1 2000 1;0 1630 1;0 1845 2;0 2000 1;0 2100 1;1 1215 1;1 1430 3;1 1645 1'),BEL:SL('-1 2045 1;0 1600 1;0 1815 2;0 2045 1;1 1330 1;1 1600 1;1 1830 1'),
+ POR:SL('-1 2015 1;0 1530 2;0 1800 2;0 2030 1;1 1530 1;1 1800 1;1 2030 1;2 2015 1'),AUT:SL('0 1700 3;0 1930 1;1 1430 3;1 1700 1'),SUI:SL('0 1800 2;0 2030 1;1 1415 1;1 1630 2'),TUR:SL('-1 2000 1;0 1500 1;0 1800 1;0 2000 2;1 1500 1;1 1800 1;1 2000 1;2 2000 1'),
+ DEN:SL('-1 1900 1;1 1400 3;1 1600 1;1 1800 1;2 1900 1'),POL:SL('-1 1800 1;-1 2030 1;0 1445 1;0 1730 1;0 2015 1;1 1215 1;1 1445 1;1 1730 1;2 1900 1'),CZE:SL('0 1500 3;0 1800 1;0 2000 1;1 1300 1;1 1530 2;1 1830 1'),IRL:SL('-1 1945 8;0 1930 1'),NOR:SL('0 1600 1;0 1800 1;1 1700 5;1 1915 1'),SWE:SL('0 1500 3;0 1730 1;1 1400 3;1 1630 2;2 1900 2'),
+ NIR:SL('-1 1945 1;0 1500 6'),WAL:SL('-1 1945 2;0 1430 5'),ISL:SL('0 1600 2;1 1700 1;1 1915 3;2 1915 1'),ISR:SL('0 1800 2;0 2015 2;1 2000 2;2 2030 1'),LUX:SL('0 1800 1;1 1600 7')};
+const MID={d:SL('0 1830 2;0 2030 3;1 1830 2;1 2030 3'),a:SL('0 1900 3;1 1900 4;1 1930 2')};
+const oSlot=l=>/HH/.test(l)?'OH':/WF|NR|MR/.test(l)?'OW':/(BN|BS|BY|NW|NO|MI|SW5|SO)$/.test(l)&&/B/.test(l)?'OB':/^O-N[NS]$|BE|BB|MV|SN|ST|TH/.test(l)?'OE':/SH|NI|HB/.test(l)?'ON':'OS';
+const COEF='ENG ITA ESP DE FRA NED POR BEL CZE TUR NOR GRE AUT SCO POL DEN SUI ISR CYP SWE CRO SRB UKR HUN ROU SVK SVN AZE BUL MDA IRL ISL ARM LVA KOS BIH FIN KAZ FRO MLT NIR LTU LUX EST ALB MNE GEO AND MKD GIB WAL BLR SMR'.split(' ');
+const cyc=lid=>!!(CAL[lid]&&CAL[lid][5]);
+const calKey=lid=>CAL[lid]?lid:lid[0];
+
+let W;                                              // Welt der laufenden Saison
+function breaks(y){const s=satFrom(DAY(y,9,1)),n=satFrom(DAY(y,11,1)),m=satFrom(DAY(y+1,3,1));return[s+21,s+28,n+7,m+21]}
+function euroTue(y){return['07-07','07-14','07-21','07-28','08-04','08-11','08-18','08-25','09-08','09-15','10-13','10-20','11-03','11-24','12-08','12-15'].map(s=>tueNear(MD(y,s))).concat(['01-19','01-26','02-16','02-23','03-09','03-16','04-13','04-20','04-27','05-04'].map(s=>tueNear(MD(y+1,s))))}
+function lastSat(y){return y===2026?DAY(2027,5,22):satFrom(DAY(y+1,5,15))}
+function pokalDates(y){return[(y===2026?DAY(2026,8,22):satFrom(DAY(y,8,18))-7),tueNear(MD(y,'10-27')),tueNear(MD(y,'12-01')),tueNear(MD(y+1,'02-02')),tueNear(MD(y+1,'04-20')),lastSat(y)+7]}
+function leagueDates(lid,y,n){
+  const L=D.L[lid],k=CAL[calKey(lid)],cy=k[5],de=L.c==='DE';
+  const yr=s=>cy?y:(+s.slice(0,2)<7?y+1:y);
+  let a=satFrom(MD(y,k[0])),b=satFrom(MD(yr(k[1]),k[1]));
+  if(de&&y===2026){if(lid==='D1')a=DAY(2026,8,29);if(lid==='D2'||lid==='D3')a=DAY(2026,8,8)}
+  if(de&&/^[DR]/.test(lid))b=lastSat(y);
+  const wb=k[2]?[MD(yr(k[2]),k[2]),MD(yr(k[3]),k[3])]:null,block=new Set();
+  if(!de||L.l<=3){(cy?[...breaks(y-1).slice(3),...breaks(y).slice(0,3),satFrom(DAY(y,6,5))]:breaks(y)).forEach(x=>block.add(x))}
+  if(de&&L.l<=4)block.add(pokalDates(y)[0]);
+  if(L.c==='ENG'||L.c==='SCO')block.add(satFrom(DAY(y,12,24)));
+  let sat=[];for(let d=a;d<=b;d+=7)if(!block.has(d)&&!(wb&&d>=wb[0]&&d<=wb[1]))sat.push({d,w:1});
+  if(L.c==='ENG'||L.c==='SCO'){sat=sat.filter(x=>Math.abs(x.d-DAY(y+1,1,1))>2);sat.push({d:DAY(y,12,26),fix:1},{d:DAY(y+1,1,1),fix:1});sat.sort((p,q)=>p.d-q.d)}
+  while(sat.length>n){                              // zu viele Wochenenden: Winterpause verlängern oder strecken
+    if(wb){let i=sat.findIndex(x=>x.d>wb[1]);if(i<1)i=sat.length>>1;const f=sat.length-n;sat.splice(f%2?i:i-1,1)}
+    else{const g=sat.length/(sat.length-n+1);sat.splice(Math.round(g),1)}
+  }
+  if(sat.length<n){
+    const eu=new Set(L.l===1||cy?euroTue(y).concat(euroTue(y-1).slice(16)):[]);if(de)pokalDates(y).slice(1,5).forEach(x=>eu.add(x));
+    let t=[];for(let d=a+3;d<b-3;d+=7){if(wb&&d>=wb[0]-4&&d<=wb[1])continue;if(block.has(d-3)&&block.has(d+4))continue;if(!eu.has(d))t.push(d)}
+    let need=n-sat.length;if(t.length<need){for(let d=a+3;d<b&&t.length<need;d+=7)if(!t.includes(d))t.push(d);t.sort((p,q)=>p-q)}
+    if(t.length<need){for(let d=a-7;t.length<need;d-=7){t.push(d);} }
+    const st=t.length/need;for(let i=0;i<need;i++)sat.push({d:t[Math.min(t.length-1,Math.floor(i*st+st/2))],m:1});
+    sat.sort((p,q)=>p.d-q.d)
+  }
+  return sat}
+function roundRobin(ids,legs,key){
+  const share={};ids.forEach(i=>{const g=gKey(i);(share[g]=share[g]||[]).push(i)});
+  const pairs=Object.values(share).filter(x=>x.length>1);
+  let best,bs=1e9;
+  for(let k=0;k<(pairs.length?50:1)&&bs>0;k++){
+    const r=rng(key,'rr',k);let t=shuffle(ids,r);if(t.length%2)t.push(-1);
+    const n=t.length,rs=[];
+    for(let i=0;i<n-1;i++){const g=[];for(let j=0;j<n/2;j++){let a=j?(i+j)%(n-1):n-1,b=j?(i-j+n-1)%(n-1):i;let p=[t[a],t[b]];if(j?j%2:i%2)p.reverse();if(p[0]>=0&&p[1]>=0)g.push(p)}rs.push(g)}
+    let s=0;for(const g of rs){const H=new Set(g.map(p=>p[0]));for(const p of pairs)if(p.filter(x=>H.has(x)).length!==1)s++}
+    if(s<bs){bs=s;best=rs}
+  }
+  const o=rng(key,'ord');const base=best,out=[];
+  for(let l=0;l<legs;l++)base.forEach(g=>out.push(g.map(p=>l%2?[p[1],p[0]]:p)));
+  return out}
+function score(r,sh,sa,lv,neu){const b=lv>=6?1.8:lv===5?1.65:lv===4?1.45:1.32,f=(sh-sa)*.03,h=neu?1:1.13;return[Math.min(12,poi(Math.min(8,b*h*Math.exp(f)),r)),Math.min(12,poi(Math.min(8,b/h*Math.exp(-f)),r))]}
+const gKey=i=>{const c=D.C[i];return c[3]?c[3]+'@'+c[8]:'c'+i};
+function pickSlot(sl,r){let s=0;for(const x of sl)s+=x[2];s*=r();for(const x of sl)if((s-=x[2])<=0)return x;return sl[0]}
+function genLeague(lid,y){
+  const L=D.L[lid],T=W.T[lid].slice(),key=W.seed+lid+y,legs=CAL[calKey(lid)][4];
+  const per=(T.length%2?T.length:T.length-1);let R=roundRobin(T,legs,key);
+  const ds=leagueDates(lid,y,R.length),de=L.c==='DE';
+  const sk=de?(L.l<4?lid:L.l===4?'R':oSlot(lid)):lid,sl=SLOT[sk]||SLOT.def,exact=/^(D1|D2|D3|ENG|ESP|ITA|FRA)$/.test(lid),r=rng(key,'slots'),ms=[];
+  const E=[easter(y),easter(y+1)];
+  R.forEach((g,ri)=>{const D0=ds[ri],last=ri>=R.length-(L.l<=2?2:1);
+    const ord=g.slice().sort((p,q)=>(W.str[q[0]]+W.str[q[1]]+(DERBY.has(dk(q[0],q[1]))?14:0)+r()*8)-(W.str[p[0]]+W.str[p[1]]+(DERBY.has(dk(p[0],p[1]))?14:0)+r()*8));
+    ord.forEach((p,i)=>{let o,t;
+      if(D0.fix){o=0;t=[750,900,900,900,900,900,900,1050,1200][i%9]}
+      else if(D0.m){const s=pickSlot(L.l<=2||(L.l===1)?MID.d:MID.a,r);o=s[0];t=s[1]}
+      else if(last){o=lid==='D2'||/IT|EN|ES|PO|BE/.test(lid)?1:0;t=lid==='D1'?930:lid==='D2'?930:lid==='D3'?810:lid==='ENG'?960:L.l===4?840:L.l>4?900:1020}
+      else if(exact){const s=sl[i%sl.length];o=s[0];t=s[1]}
+      else if(de&&L.l>4){const s=h01(p[0],'heim')<.72?pickSlot(sl,rng(p[0],'hs')):pickSlot(sl,r);o=s[0];t=s[1]}
+      else{const s=pickSlot(sl,r);o=s[0];t=s[1]}
+      let d=D0.d+o;
+      if(de&&!D0.m)for(const e of E){if(d===e-2)d=e-3,t=Math.max(t,1140);if(L.l>3&&d===e)d=e+1,t=900}
+      ms.push({i:lid+y+'-'+ri+'-'+p[0],k:lid,c:L.c,lv:L.l,r:ri,h:p[0],a:p[1],d,t})})});
+  for(const m of ms){const q=rng(W.seed,m.i);m.s=score(q,W.str[m.h],W.str[m.a],m.lv)}
+  return{lid,y,teams:T,m:ms,rounds:R.length,first:Math.min(...ms.map(m=>m.d))}}
+const dk=(a,b)=>a<b?a+'-'+b:b+'-'+a;
+const DERBY=new Map();
+/* K.-o.-Wettbewerbe */
+function koResult(m,r,two,first){                    // setzt Sieger, Verlängerung, Elfmeter
+  let[h,a]=m.s,gh=h,ga=a;if(two){gh+=first.s[1];ga+=first.s[0]}
+  if(gh===ga){const eh=r()<.3?1:0,ea=r()<.27?1:0;m.s=[h+eh,a+ea];if(eh!==ea){m.x='n. V.';gh+=eh;ga+=ea}else{let p=3+(r()*3|0),q=r()<.5?p-1:p+1;if(q>p)[p,q]=[p,q];m.x=`${p}:${q} i. E.`;gh=p;ga=q}}
+  if(two)m.agg=first.s;m.w=gh>ga?m.h:m.a;return m.w}
+function cupMatch(id,k,L,rd,h,a,d,t,rev,v){const m={i:id,k,c:L.c,lv:L.l,r:rd,h,a,d,t,rev,cup:1};if(v)m.v=v;const q=rng(W.seed,id);m.s=score(q,W.str[h],W.str[a],Math.min(3,L.l),v);return m}
+function runCup(o){                                  // o:{k,c,l,n,y,teams,dates,names,times,amateur,final}
+  let T=o.teams.slice(),rev=o.rev,rounds=[];const r=rng(W.seed,o.k,o.y);
+  for(let ri=0;ri<o.dates.length&&T.length>1;ri++){
+    const ms=[],fin=T.length===2;let pairs=[];
+    if(ri===0&&o.pots){const A=shuffle(o.pots[0],r),B=shuffle(o.pots[1],r);A.forEach((x,i)=>pairs.push([B[i],x]))}
+    else{const s=shuffle(T,r);for(let i=0;i<s.length;i+=2)pairs.push([s[i],s[i+1]])}
+    pairs=pairs.map(([h,a])=>{const lh=lvOf(h),la=lvOf(a);return!fin&&lh<la&&(la>=3||o.home)?[a,h]:[h,a]});
+    pairs.forEach(([h,a],i)=>{const tt=o.time(ri,i,fin,pairs.length);const m=cupMatch(`${o.k}${o.y}-${ri}-${i}`,o.k,{c:o.c,l:o.l},ri,h,a,o.dates[ri]+tt[0],tt[1],rev,fin&&o.final?o.final:0);
+      koResult(m,rng(W.seed,m.i,'x'));m.rn=o.names[o.names.length-Math.round(Math.log2(T.length))]||'Runde '+(ri+1);ms.push(m)});
+    rev=Math.max(...ms.map(m=>m.d))+1;T=ms.map(m=>m.w);rounds.push(ms)}
+  return{k:o.k,c:o.c,n:o.n,y:o.y,rounds,win:T[0],all:rounds.flat(),winRev:rev}}
+let LV=[];const lvOf=i=>LV[i]||7;
+function setLevels(){LV=[];for(const l in W.T)for(const i of W.T[l])LV[i]=D.L[l].l}
+const RN=['1. Hauptrunde','2. Hauptrunde','Achtelfinale','Viertelfinale','Halbfinale','Finale'],RN2=['Runde der letzten 32','Achtelfinale','Viertelfinale','Halbfinale','Finale'];
+/* Spieltage im Europapokal */
+function euro(y){
+  const Q=W.eu,out={},pub=seasonStart(y)-30,t=s=>tueNear(MD(+s.slice(0,2)>=7?y:y+1,s)),win=['07-07','07-21','08-04','08-18'].map(t);
+  const quali=(k,pool,K,off)=>{let P=pool.slice().sort((a,b)=>W.str[b]-W.str[a]),n=P.length,R=Math.min(4,Math.max(1,Math.ceil(Math.log2(n/K)))),ms=[],lost=[],rev=pub;
+    for(let i=1;i<=R;i++){const goal=i===R?K:Math.round(n*Math.pow(K/n,i/R)),ties=P.length-goal,low=P.slice(P.length-2*ties),r=rng(W.seed,k,y,'q',i),A=shuffle(low.slice(0,ties),r),B=shuffle(low.slice(ties),r),d=win[4-R+i-1]+off;lost=[];const won=[];
+      A.forEach((a,j)=>{const b=B[j],id=`${k}${y}Q${i}-${j}`,dd=d+(off?0:j%2),rn=i===R?'Play-offs, Qualifikation':`${i}. Qualifikationsrunde`,tm=[1080,1140,1170,1200,1230][j%5];
+        const m1=cupMatch(id+'a',k,{c:'EU',l:1},rn,b,a,dd,tm,rev),m2=cupMatch(id+'b',k,{c:'EU',l:1},rn,a,b,dd+7,tm,rev);m1.rn=rn+', Hinspiel';m2.rn=rn+', Rückspiel';const w=koResult(m2,rng(W.seed,id),1,m1);ms.push(m1,m2);won.push(w);lost.push(w===a?b:a)});
+      const L=new Set(low);P=P.filter(x=>!L.has(x)).concat(won).sort((a,b)=>W.str[b]-W.str[a]);rev=d+9}
+    return{P,lost,ms,rev}};
+  const qc=quali('UCL',Q.cq,7,0),qe=quali('UEL',Q.eq,36-Q.ed.length-qc.lost.length,2),qk=quali('UECL',Q.kq,36-qe.lost.length,2);
+  const phase=(k,n,teams,mds,q,offs)=>{const r=rng(W.seed,k,y,'lp'),rev=t('08-28')+2;let ms=[],ok=0,tr=0;const T=teams.slice();
+    while(!ok&&tr++<60){ms=[];const met=new Set(),hc={},bad=()=>0;ok=1;
+      for(let i=0;i<mds.length&&ok;i++){let done=0;for(let z=0;z<80&&!done;z++){const s=shuffle(T,r),used=new Set(),g=[];for(const a of s){if(used.has(a))continue;const b=s.find(x=>x!==a&&!used.has(x)&&cCC(x)!==cCC(a)&&!met.has(dk(a,x)));if(b==null)break;used.add(a);used.add(b);g.push([a,b])}
+          if(g.length===T.length/2){done=1;g.forEach(([a,b],j)=>{met.add(dk(a,b));const da=hc[a]||0,db=hc[b]||0;if(da>db||(da===db&&r()<.5))[a,b]=[b,a];hc[a]=(hc[a]||0)+1;hc[b]=(hc[b]||0)-1;const o=offs(i,j,mds.length);const m=cupMatch(`${k}${y}-${i}-${j}`,k,{c:'EU',l:1},i,a,b,mds[i]+o[0],o[1],rev);m.rn='Ligaphase, '+(i+1)+'. Spieltag';m.lp=1;ms.push(m)})}}
+        if(!done)ok=0}}
+    const end=mds[mds.length-1]+3,tab=table({teams:T,m:ms,lid:k,y},1e9).map(x=>x.i),KO=[];let rev2=end;
+    const tie=(a,b,j,rn,d)=>{const id=`${k}${y}${rn}-${j}`,o=k==='UCL'?[j%2,j%3?1260:1125]:[2,j%2?1260:1125],m1=cupMatch(id+'a',k,{c:'EU',l:1},rn,b,a,d+o[0],o[1],rev2),m2=cupMatch(id+'b',k,{c:'EU',l:1},rn,a,b,d+7+o[0],o[1],rev2);m1.rn=rn+', Hinspiel';m2.rn=rn+', Rückspiel';const w=koResult(m2,rng(W.seed,id),1,m1);KO.push(m1,m2);return w};
+    let po=[];for(let j=0;j<8;j++)po.push(tie(tab[8+j],tab[23-j],j,'Zwischenrunde',t('02-16')));rev2=t('02-23')+3;
+    let S=[];for(let j=0;j<8;j++)S.push(tie(tab[j],po[7-j],j,'Achtelfinale',t('03-09')));rev2=t('03-16')+3;
+    let V=[];for(let j=0;j<4;j++)V.push(tie(S[j],S[7-j],j,'Viertelfinale',t('04-13')));rev2=t('04-20')+3;
+    let H=[];for(let j=0;j<2;j++)H.push(tie(V[j],V[3-j],j,'Halbfinale',t('04-27')));rev2=t('05-04')+3;
+    const fd={UCL:satFrom(DAY(y+1,5,29)),UEL:tueNear(DAY(y+1,5,26))+1,UECL:tueNear(DAY(y+1,6,2))+1}[k];
+    const fv=y===2026?{UCL:'Estadio Metropolitano',UEL:'Deutsche Bank Park',UECL:'Tüpraş Stadyumu'}[k]:null,big=D.C.map((c,i)=>i).filter(i=>D.C[i][4]>=(k==='UCL'?55000:28000)&&D.C[i][4]<100000&&D.C[i][6]!=='RUS'&&D.C[i][6]!=='UKR'&&D.C[i][6]!=='BLR');
+    let vi=fv?D.C.findIndex(c=>c[3]&&c[3].includes(fv)):-1;if(vi<0)vi=big[hash(W.seed,k,y,'v')%big.length];const f=cupMatch(`${k}${y}F`,k,{c:'EU',l:1},'Finale',H[0],H[1],fd,k==='UCL'?1080:1260,rev2,{c:vi});koResult(f,rng(W.seed,k,y,'f'));f.rn='Finale';KO.push(f);
+    return{k,c:'EU',n,y,lp:{lid:k,y,teams:T,m:ms,rev},all:q.concat(ms,KO),win:f.w,winRev:fd+1}};
+  const thu=(i,j)=>[2,j%2?1260:1125],cl=(i,j,n)=>i===n-1?[1,1260]:[j%2,j%9<2?1125:1260];
+  out.UCL=phase('UCL','Champions League',Q.cd.concat(qc.P),['09-08','10-13','10-20','11-03','11-24','12-08','01-19','01-26'].map(t),qc.ms,cl);
+  out.UEL=phase('UEL','Europa League',Q.ed.concat(qc.lost,qe.P),['09-15','10-13','10-20','11-03','11-24','12-08','01-19','01-26'].map(t),qe.ms,thu);
+  out.UECL=phase('UECL','Conference League',qe.lost.concat(qk.P),['10-13','10-20','11-03','11-24','12-08','12-15'].map(t),qk.ms,thu);
+  return out}
+function euroEntries(order){                         // order: Land -> Klubs nach Tabellenplatz
+  const cd=[],cq=[],ed=[],eq=[],kq=[],p={};const nx=(c,n)=>{const a=order[c]||[];const s=p[c]||0;p[c]=s+n;return a.slice(s,s+n)};
+  const C=COEF.filter(c=>order[c]);
+  C.forEach((c,i)=>{const n=i<2||i===2?(i===1?4:5):i===3?4:i===4?3:i<7?2:i<11?1:0;if(n)cd.push(...nx(c,n));else cq.push(...nx(c,1))});
+  while(cd.length>29)cq.push(cd.pop());while(cd.length<29)cd.push(...nx(C[cd.length%5],1));
+  C.forEach((c,i)=>{const n=i<6?2:i<12?1:0;if(n)ed.push(...nx(c,n));else if(i<34)eq.push(...nx(c,1))});
+  C.forEach((c,i)=>kq.push(...nx(c,i<5?1:2)));
+  return{cd,cq,ed,eq,kq}}
+/* Tabelle bis einschließlich Tag vor "now" */
+const TC=new Map();
+function table(S,now){const key=S.lid+S.y+'|'+now;if(TC.has(key))return TC.get(key);
+  const T=new Map(S.teams.map(i=>[i,{i,p:0,w:0,u:0,v:0,g:0,k:0,sp:0,f:[]}]));
+  for(const m of S.m){if(m.d>=now)continue;const h=T.get(m.h),a=T.get(m.a);if(!h||!a)continue;const[x,y]=m.s;h.sp++;a.sp++;h.g+=x;h.k+=y;a.g+=y;a.k+=x;if(x>y){h.p+=3;h.w++;a.v++}else if(x<y){a.p+=3;a.w++;h.v++}else{h.p++;a.p++;h.u++;a.u++}h.f.push([m.d,x>y?'S':x<y?'N':'U']);a.f.push([m.d,x<y?'S':x>y?'N':'U'])}
+  const o=[...T.values()].sort((a,b)=>b.p-a.p||(b.g-b.k)-(a.g-a.k)||b.g-a.g||a.i-b.i);if(TC.size>400)TC.clear();TC.set(key,o);return o}
+const finalOrder=S=>table(S,1e9).map(x=>x.i);
+function nVenue(c){return D.NV[c]}
+/* Welt anlegen */
+function initWorld(seed,risk){
+  W={seed,risk,y:2026,str:D.C.map(c=>c[5]),T:{},P:{},S:{},hist:[]};TC.clear();
+  for(const l in D.L){W.T[l]=D.L[l].t.slice();W.P[l]=(D.L[l].pool||[]).slice()}
+  setLevels();for(const l in D.L)if(cyc(l))W.S[l]=[genLeague(l,2026)];
+  const ord={};for(const c of COEF){const l=c==='DE'?'D1':c;if(D.L[l])ord[c]=W.T[l].slice().sort((a,b)=>W.str[b]-W.str[a]+(h01(seed,a,'e')-h01(seed,b,'e'))*3)}
+  W.eu=euroEntries(ord);W.am=null;startYear()}
+function swapPool(l,order,k,key){                    // k Absteiger gegen k Aufsteiger aus dem Unterbau
+  const r=rng(W.seed,l,key,'sw'),P=W.P[l];if(!P.length)return order;k=Math.min(k,P.length);
+  const down=order.slice(order.length-k),up=P.map(i=>[i,W.str[i]+r()*14]).sort((a,b)=>b[1]-a[1]).slice(0,k).map(x=>x[0]);
+  W.P[l]=P.filter(i=>!up.includes(i)).concat(down);const low=order.slice(0,-k).map(i=>W.str[i]).sort((a,b)=>a-b)[0];
+  up.forEach(i=>W.str[i]=Math.max(W.str[i],low-1.5+r()*4));down.forEach(i=>W.str[i]-=2);
+  return order.slice(0,order.length-k).concat(up)}
+const downN=l=>{const n=W.T[l].length;return l==='SCO'?1:/ENG|ESP|ITA|TUR/.test(l)?3:n>=14?2:1};
+function startYear(){
+  const y=W.y;TC.clear();setLevels();W.cups={};let extra=[];
+  for(const l in D.L){
+    if(cyc(l)){const cur=W.S[l][W.S[l].length-1],o=finalOrder(cur);W.T[l]=swapPool(l,o,downN(l),y);const nx=genLeague(l,y+1);W.S[l]=[cur,nx]}
+    else W.S[l]=[genLeague(l,y)]}
+  setLevels();
+  /* DFB-Pokal und Landespokale */
+  const pd=pokalDates(y),d1=W.T.D1,d2=W.T.D2,r0=rng(W.seed,'am',y);
+  if(!W.am){const c=[];const by={};for(const l in W.T)if(D.L[l].c==='DE'&&D.L[l].l>=3&&D.L[l].l<=5)for(const i of W.T[l])if(!isII(i))(by[D.C[i][9]]=by[D.C[i][9]]||[]).push(i);W.d3top=W.T.D3.filter(i=>!isII(i)).sort((a,b)=>W.str[b]-W.str[a]).slice(0,4);
+    for(const v in by){const s=by[v].filter(i=>!W.d3top.includes(i)).map(i=>[i,W.str[i]+r0()*13]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);c.push(...s.slice(0,/BY|WF|NI/.test(v)?2:1))}W.am=c.slice(0,24)}
+  {const s=d1.concat(d2).slice().sort((a,b)=>lvOf(a)-lvOf(b)||W.str[b]-W.str[a]),am=[...new Set(W.d3top.concat(W.am))].filter(i=>!s.includes(i));let low=s.slice(32);
+   while(am.length+low.length<32){const c=W.T.D3.concat(W.T['R-W']||[]).find(i=>!am.includes(i)&&!isII(i));am.push(c)}
+   const B=am.slice(0,32-low.length).concat(low);
+   W.cups.DFB=runCup({k:'DFB',c:'DE',l:1,n:'DFB-Pokal',y,teams:s.slice(0,32).concat(B),pots:[s.slice(0,32),B],dates:pd,names:RN,rev:seasonStart(y)-20,home:1,final:{n:'Olympiastadion',o:'Berlin',lat:52.5147,lon:13.2395,cap:74475,g:'Olympiastadion@Berlin'},
+     time:(ri,i,fin,n)=>fin?[0,1200]:ri===0?[[-1,1080],[-1,1245],[0,780],[0,930],[0,930],[0,1080],[0,1245],[1,780],[1,930],[1,930],[1,1080],[2,1080],[2,1245]][i%13]:[i%4<2?0:1,i%2?1245:1080]})}
+  for(const v in D.VB){const T=[];for(const l in W.T)if(D.L[l].c==='DE'&&D.L[l].l>=3)for(const i of W.T[l])if(D.C[i][9]===v&&!isII(i))T.push(i);
+    const r=rng(W.seed,v,y),P=T.map(i=>[i,W.str[i]+r()*16]).sort((a,b)=>b[1]-a[1]).slice(0,T.length>=16?16:8).map(x=>x[0]);if(P.length<8)continue;
+    const ds=[tueNear(MD(y,'09-29')),tueNear(MD(y,'11-17')),tueNear(MD(y+1,'03-23')),lastSat(y)+7],n=P.length===16?ds:ds.slice(1);
+    W.cups['LP'+v]=runCup({k:'LP'+v,c:'DE',l:4,n:D.VB[v][1]||'Landespokal '+D.VB[v][0],y,teams:P,dates:n,names:RN2,rev:seasonStart(y),home:1,time:(ri,i,fin)=>fin?[0,[750,870,990][hash(v)%3]]:[i%2,i%3?1140:1170]})}
+  /* Nationale Pokale der anderen Länder */
+  for(const l in D.L){const L=D.L[l];if(L.c==='DE')continue;const all=W.T[l].concat(W.P[l]).filter(i=>!isII(i)).sort((a,b)=>W.str[b]-W.str[a]),n=all.length>=32?32:all.length>=16?16:8,cy=cyc(l);
+    const yy=cy?y+1:y,f=cy?['04-28','05-19','06-23','08-18','10-31']:['12-01','01-12','02-09','04-06','05-22'];
+    const mk=(Y,rev)=>{let ds=f.map((s,i)=>{const d=MD(cy?Y:(+s.slice(0,2)<7?Y+1:Y),s);return i===4?satFrom(d):l==='ENG'&&i<4?satFrom(d):tueNear(d)});ds=ds.slice(n===32?0:n===16?1:2);return runCup({k:'C-'+l,c:l,l:1,n:D.CUP[l]||'Pokal',y:Y,teams:all.slice(0,n),dates:ds,names:RN2,rev,final:nVenue(l),time:(ri,i,fin)=>fin?[0,1080]:l==='ENG'?[i%3?0:1,[900,1050,870,960][i%4]]:[i%3,[1110,1140,1200,1230][i%4]]})};
+    if(cy&&!W.cy)W.cyc0=1;
+    if(cy){if(!(W.oldCups||{})['C-'+l]){(W.oldCups=W.oldCups||{})['C-'+l]=mk(y,DAY(y,3,1))}W.cups['C-'+l]=W.oldCups['C-'+l];W.oldCups['C-'+l]=W.cups['N-'+l]=mk(y+1,DAY(y+1,2,1))}
+    else W.cups['C-'+l]=mk(y,DAY(y,11,1))}
+  Object.assign(W.cups,euro(y));
+  /* Relegation */
+  {const o={};['D1','D2','D3'].forEach(l=>o[l]=finalOrder(W.S[l][0]));const e=lastSat(y),two=(k,n,a,b,d1,d2)=>{const id=k+y,L={c:'DE',l:D.L[n[1]].l},m1=cupMatch(id+'a','REL',L,0,a,b,d1,1230,e+2),m2=cupMatch(id+'b','REL',L,0,b,a,d2,1230,e+2);m1.rn=n[0]+', Hinspiel';m2.rn=n[0]+', Rückspiel';koResult(m2,rng(W.seed,id),1,m1);extra.push(m1,m2);return m2.w};
+   W.o=o;const up2=o.D3.filter(i=>!isII(i)).slice(0,3);W.up2=up2;
+   W.relW1=two('RA',['Relegation zur Bundesliga','D1'],o.D1[15],o.D2[2],e+5,e+9);W.relW2=two('RB',['Relegation zur 2. Bundesliga','D2'],up2[2],o.D2[15],e+6,e+10);
+   const ch=l=>finalOrder(W.S[l][0]).find(i=>!isII(i)||(lvOf(D.C[i][7])<3));const dir=['R-NO','R-B','R-N'][(y-2026)%3],pl=['R-NO','R-B','R-N'].filter(x=>x!==dir),A=ch(pl[0]),B=ch(pl[1]);
+   W.up3=[ch('R-W'),ch('R-SW'),ch(dir),two('RC',['Aufstiegsspiele zur 3. Liga','D3'],A,B,e+5,e+9)];
+   W.cups.REL={k:'REL',c:'DE',n:'Relegation und Aufstiegsspiele',y,all:extra,rel:1}}
+  /* Nachholspiele: Doppelbelegung und Platzsperren */
+  const lg=[],alt=[],busy={};const add=(i,d)=>(busy[i]=busy[i]||new Map()).set(d,(busy[i].get(d)||0)+1),del=(i,d)=>{const n=busy[i].get(d)-1;n?busy[i].set(d,n):busy[i].delete(d)};
+  for(const l in W.S)for(const S of W.S[l])for(const m of S.m){(cyc(l)&&S.y===y&&W.hist.length?alt:lg).push(m)}   // laufende Sommersaison ist schon terminiert
+  const cups=Object.values(W.cups).flatMap(c=>c.all);for(const m of lg.concat(alt))add(m.h,m.d),add(m.a,m.d);for(const m of cups)add(m.h,m.d),add(m.a,m.d);
+  const free=(i,d)=>{const b=busy[i];return!(b.has(d)||b.has(d-1)||b.has(d+1)||(b.has(d-2)&&b.has(d+2)))};
+  const move=(m,from)=>{const end=cyc(m.k)?DAY(new Date(m.d*864e5).getUTCFullYear(),12,10):lastSat(y)+(m.lv>4?8:-1);del(m.h,m.d);del(m.a,m.d);let nd=0;
+    for(const st of[1,-1]){for(let k=from,z=0;z<130&&!nd;z++,k++){const d=m.d+st*k,w=WD(d);if(w<2||w>4||d>=end)continue;if(st<0&&d<seasonStart(y))break;if(!isMidOK(m,d))continue;if(free(m.h,d)&&free(m.a,d))nd=d}if(nd||m._c)break}
+    if(!nd){add(m.h,m.d);add(m.a,m.d);return 0}
+    m.mv=m.d;m.d=nd;m.t=m.lv<=3?1110:1140;add(m.h,nd);add(m.a,nd);return 1};
+  const isMidOK=(m,d)=>{const x=new Date(d*864e5).getUTCMonth();return!(m.lv>2&&(x===0||(m.lv>4&&x===11)))};
+  for(const m of lg){const c=i=>{const b=busy[i];return b.get(m.d)>1||b.has(m.d-1)||b.has(m.d+1)};if(c(m.h)||c(m.a))move(m,3)}
+  if(risk())for(const m of lg)if(m.c==='DE'&&m.lv>=3&&!m.mv){const p=icy(m);if(p&&h01(W.seed,m.i,'frost')<p){const d=m.d,t=m.t;m._c=1;if(move(m,9)){m.cx={d,t};m.mv=0}}}
+  /* Sammeln */
+  const a=seasonStart(y),b=seasonStart(y+1);W.a=a;W.b=b;W.day=new Map();W.by={};W.dates={};
+  for(const m of lg.concat(alt,cups)){const put=(d,ph)=>{if(d<a||d>=b)return;let q=W.day.get(d);if(!q)W.day.set(d,q=[]);q.push(ph?Object.assign(Object.create(m),{ph:1,d,t:m.cx.t}):m)};put(m.d);if(m.cx)put(m.cx.d,1);if(m.d>=a&&m.d<b)W.by[m.i]=m}
+}
+const risk=()=>W.risk;
+function icy(m){const d=new Date(m.d*864e5),x=d.getUTCMonth(),f=[1,.9,.28,.04,0,0,0,0,0,.03,.3,.8][x];return[0,0,0,.015,.07,.13,.17][m.lv]*f}
+function verb(i){return D.C[i][9]}
+function endYear(){
+  const y=W.y,H={y,ch:{},tab:{}};const ord={};
+  for(const l in D.L){const S=W.S[l][0],o=finalOrder(S);H.ch[l]=o[0];if(D.L[l].l<=3)H.tab[l]=o;ord[D.L[l].c==='DE'?l:l]=o}
+  for(const k in W.cups)if(!/^N-|REL/.test(k))H.ch[k]=W.cups[k].win;W.hist.push(H);
+  const eo={};for(const c of COEF){const l=c==='DE'?'D1':c;if(ord[l]){const cw=W.cups[c==='DE'?'DFB':'C-'+c],a=ord[l].slice();if(cw&&a.indexOf(cw.win)>5){a.splice(a.indexOf(cw.win),1);a.splice(5,0,cw.win)}eo[c]=a}}
+  W.eu=euroEntries(eo);
+  /* Landespokalsieger spielen nächste Saison im DFB-Pokal */
+  W.d3top=W.o.D3.filter(i=>!isII(i)).slice(0,4);W.am=[];const up2=new Set([W.up2[0],W.up2[1],W.relW2]);
+  for(const v in D.VB){const c=W.cups['LP'+v];if(!c)continue;const f=c.rounds[c.rounds.length-1][0],o=[c.win,f.w===f.h?f.a:f.h].filter(i=>!W.d3top.includes(i)&&!up2.has(i));W.am.push(...o.slice(0,/BY|WF|NI/.test(v)?2:1))}
+  /* ausländische Ligen */
+  for(const l in D.L)if(D.L[l].c!=='DE'&&!cyc(l))W.T[l]=swapPool(l,ord[l],downN(l),y);
+  /* deutsche Pyramide */
+  const o=W.o,T=W.T,rm=(l,x)=>T[l]=T[l].filter(i=>!x.includes(i));
+  const dn1=o.D1.slice(16),r1=W.relW1!==o.D1[15],up1=o.D2.slice(0,2);if(r1){dn1.push(o.D1[15]);up1.push(o.D2[2])}
+  const dn2=o.D2.slice(16),up2l=W.up2.slice(0,2);if(W.relW2!==o.D2[15]){dn2.push(o.D2[15]);up2l.push(W.up2[2])}
+  rm('D1',dn1);T.D1.push(...up1);rm('D2',dn2.concat(up1));T.D2.push(...dn1,...up2l);rm('D3',up2l);T.D3.push(...dn2);
+  T.D3.filter(i=>isII(i)&&T.D3.includes(D.C[i][7])).forEach(i=>{});
+  const up3=W.up3,ord3=o.D3.filter(i=>T.D3.includes(i));const must=T.D3.filter(i=>isII(i)&&T.D3.includes(D.C[i][7]));
+  const need=T.D3.length+up3.length-20,dn3=[...new Set(must.concat(ord3.slice().reverse()))].slice(0,Math.max(0,need));rm('D3',dn3);T.D3.push(...up3);
+  const rl=i=>D.L[D.L[D.C[i][10]].p].p,ol=i=>D.L[D.C[i][10]].p;
+  const lvn=()=>{setLevels()};
+  const step=(l,inc,ups,size)=>{                    // Zugänge von oben, Aufsteiger von unten, Rest steigt ab
+    T[l]=T[l].concat(inc,ups);const od=ord[l].filter(i=>T[l].includes(i));const must=T[l].filter(i=>isII(i)&&T[l].includes(D.C[i][7]));const n=Math.max(0,T[l].length-size);const dn=[...new Set(must.concat(od.slice().reverse()))].slice(0,Math.max(n,must.length));rm(l,dn);return dn};
+  const RL=Object.keys(D.L).filter(l=>D.L[l].l===4&&D.L[l].c==='DE'),OL=Object.keys(D.L).filter(l=>D.L[l].l===5),VL=Object.keys(D.L).filter(l=>D.L[l].l===6);
+  up3.forEach(i=>RL.forEach(l=>rm(l,[i])));setLevels();
+  const okUp=(i,l)=>!isII(i)||lvOf(D.C[i][7])<l;
+  const down4={};for(const l of RL){const ch=OL.filter(o=>D.L[o].p===l),K={'R-N':3,'R-NO':2,'R-W':4,'R-SW':4,'R-B':3}[l];let c=[];for(const q of ch)ord[q].filter(i=>okUp(i,4)).slice(0,2).forEach((i,j)=>c.push([i,j*-20+W.str[i]+h01(W.seed,i,y)*6,q]));c=c.sort((a,b)=>b[1]-a[1]).slice(0,K);c.forEach(x=>rm(x[2],[x[0]]));
+    step(l,dn3.filter(i=>rl(i)===l),c.map(x=>x[0]),18).forEach(i=>{const q=ol(i);(down4[q]=down4[q]||[]).push(i)})}
+  setLevels();const down5={};for(const l of OL){const ch=VL.filter(o=>D.L[o].p===l),up=[];for(const q of ch){const c=ord[q].filter(i=>okUp(i,5))[0];up.push(c);rm(q,[c])}
+    if(ch.length===1){const c=ord[ch[0]].filter(i=>okUp(i,5))[1];up.push(c);rm(ch[0],[c])}
+    step(l,down4[l]||[],up,D.L[l].t.length).forEach(i=>{let q=D.C[i][10];if(D.L[q].p!==l)q=ch[0];(down5[q]=down5[q]||[]).push(i)})}
+  setLevels();for(const l of VL){T[l]=T[l].concat(down5[l]||[]);const P=W.P[l],size=16,r=rng(W.seed,l,y),want=Math.min(P.length,2),od=ord[l].filter(i=>T[l].includes(i));
+    const must=T[l].filter(i=>isII(i)&&T[l].includes(D.C[i][7])),n=Math.min(od.length-6,Math.max(0,T[l].length+want-size-must.length)),rest=od.filter(i=>!must.includes(i)),dn=must.concat(n?rest.slice(-n):[]);rm(l,dn);
+    setLevels();const up=P.map(i=>[i,W.str[i]+r()*10]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).filter(i=>!isII(i)||lvOf(D.C[i][7])<6).slice(0,Math.max(0,size-T[l].length));W.P[l]=P.filter(i=>!up.includes(i)).concat(dn);T[l].push(...up)}
+  /* Formkurve: Vereine passen sich langsam ihrer Liga an */
+  for(const l in T){const m=T[l].reduce((s,i)=>s+W.str[i],0)/T[l].length;for(const i of T[l]){const r=rng(W.seed,i,y,'f');W.str[i]+=(r()+r()+r()-1.5)*3+(D.C[i][5]-W.str[i])*.1+(D.L[l].c==='DE'?(m-W.str[i])*.12:0)}}
+  W.y++;startYear()}
+/* Name eines Wettbewerbs */
+const compName=k=>D.L[k]?D.L[k].n:k==='REL'?'Relegation':(W.cups[k]||W.cups['C-'+k]||{n:k}).n;
+
+/* Reisen: Wege, Verkehrsmittel, Übernachtung, Eintritt. Zeiten in Minuten seit 1.1.1970, Zeitzonen bleiben außen vor. */
+const rad=Math.PI/180;
+function hav(a,b,c,d){const x=Math.sin((c-a)*rad/2)**2+Math.cos(a*rad)*Math.cos(c*rad)*Math.sin((d-b)*rad/2)**2;return 12742*Math.asin(Math.sqrt(x))}
+const CN={DE:'Deutschland',ENG:'England',ESP:'Spanien',ITA:'Italien',FRA:'Frankreich',NED:'Niederlande',BEL:'Belgien',POR:'Portugal',AUT:'Österreich',SUI:'Schweiz',TUR:'Türkei',SCO:'Schottland',DEN:'Dänemark',POL:'Polen',CZE:'Tschechien',SVK:'Slowakei',HUN:'Ungarn',GRE:'Griechenland',CRO:'Kroatien',SVN:'Slowenien',SRB:'Serbien',ROU:'Rumänien',UKR:'Ukraine',CYP:'Zypern',BUL:'Bulgarien',BIH:'Bosnien-Herzegowina',MNE:'Montenegro',MKD:'Nordmazedonien',ALB:'Albanien',KOS:'Kosovo',MDA:'Moldau',LUX:'Luxemburg',MLT:'Malta',NIR:'Nordirland',WAL:'Wales',ISR:'Israel',AZE:'Aserbaidschan',ARM:'Armenien',GIB:'Gibraltar',AND:'Andorra',SMR:'San Marino',RUS:'Russland',NOR:'Norwegen',SWE:'Schweden',FIN:'Finnland',ISL:'Island',IRL:'Irland',LVA:'Lettland',LTU:'Litauen',EST:'Estland',FRO:'Färöer',GEO:'Georgien',BLR:'Belarus',KAZ:'Kasachstan',EU:'Europapokal'};
+const WARN=new Set(['RUS','BLR','UKR']);             // Reisewarnung des Auswärtigen Amts
+/* Preisniveau für Unterkunft (Hostelbett, einfaches Hotel) und Faktor für Eintritt */
+const HOT={DE:[31,72],ENG:[34,88],SCO:[32,84],WAL:[31,74],NIR:[31,78],IRL:[38,102],SUI:[48,118],NOR:[44,104],ISL:[52,132],FRO:[52,124],SWE:[36,86],DEN:[40,98],FIN:[38,88],NED:[39,96],BEL:[33,80],LUX:[38,108],FRA:[33,76],AUT:[34,78],ITA:[32,74],ESP:[27,66],POR:[23,60],MLT:[26,68],ISR:[36,98],CYP:[27,62],GRE:[24,58],CRO:[25,62],SVN:[26,64],CZE:[19,52],POL:[17,46],SVK:[18,48],HUN:[18,50],EST:[20,54],LVA:[18,48],LTU:[18,47],GIB:[45,110],AND:[30,70],SMR:[30,66],TUR:[14,38]};
+const hotBase=c=>HOT[c]||[14,38];
+/* Landmassen: zwischen ihnen geht es nur über die Übergänge in CROSS */
+function land(p){const{lat:a,lon:o,cc}=p;
+  if(cc==='ENG'||cc==='SCO'||cc==='WAL')return'GB';if(cc==='IRL'||cc==='NIR')return'IE';if(cc==='ISL')return a<63.5&&o<-19.8&&o>-20.6?'IS':'IS';if(cc==='FRO')return'FO';if(cc==='MLT')return'MT';if(cc==='CYP')return'CY';if(cc==='ISR')return'IL';if(cc==='KAZ')return'KZ';if(cc==='AZE')return'AZ';if(cc==='ARM')return'AM';if(cc==='GEO')return'GE';
+  if(cc==='SWE'||cc==='NOR')return'SC';if(cc==='FIN')return o<20.6&&a<60.6?'AX':'FI';if(cc==='DEN')return'DK';if(cc==='EST'||cc==='LVA'||cc==='LTU')return'BT';if(cc==='RUS')return o<23&&a<56?'BT':'RU';
+  if(cc==='ESP')return o<-12?'KAN':o>1.1&&a<40.2?'BAL':'IB';if(cc==='POR')return o<-20?'AZO':o<-12?'MAD':'IB';if(cc==='GIB'||cc==='AND')return'IB';if(cc==='TUR')return o<29.02&&a>40.9?'EU':'TR';
+  if(cc==='ITA'||cc==='SMR')return a<38.35&&o<15.66?'SIZ':a<41.4&&o<10.2?'SAR':'IT';if(cc==='FRA'&&o>8.3&&a<43.2)return'KOR';if(cc==='GRE'&&a<35.8)return'KRE';return'EU'}
+/* von, nach, Punkt A, Punkt B, Stunden, Euro mit Auto, Euro zu Fuß, Bahn durchgehend, Text */
+const CROSS=[['EU','DK',54.8,9.4,54.8,9.4,0,0,0,1,''],['DK','SC',55.62,12.6,55.57,12.95,.3,62,0,1,'Öresundbrücke'],['EU','SC',54.15,12.1,55.37,13.16,6.7,115,35,0,'Fähre Rostock–Trelleborg'],['SC','FI',59.33,18.1,60.44,22.22,11,125,40,0,'Fähre Stockholm–Turku'],['SC','FI',65.84,24.1,65.84,24.1,0,0,0,0,''],['BT','FI',59.44,24.75,60.17,24.95,2.6,75,25,0,'Fähre Tallinn–Helsinki'],['SC','AX',60.1,18.8,60.22,19.54,2.3,30,12,0,'Fähre nach Åland'],['FI','AX',60.44,22.22,60.1,19.93,5.3,55,20,0,'Fähre nach Åland'],
+['EU','BT',54.2,23,54.2,23,0,0,0,1,''],['EU','GB',50.92,1.81,51.08,1.13,1.3,118,20,1,'Eurotunnel'],['GB','IE',53.31,-4.63,53.35,-6.21,3.8,175,42,0,'Fähre Holyhead–Dublin'],['EU','IB',43.34,-1.79,43.34,-1.79,0,0,0,1,''],['EU','IB',42.46,2.86,42.46,2.86,0,0,0,1,''],['EU','IT',47,11.5,47,11.5,0,0,0,1,''],['EU','IT',45.83,9.03,45.83,9.03,0,0,0,1,''],['EU','IT',45.65,13.8,45.65,13.8,0,0,0,1,''],['EU','IT',43.79,7.55,43.79,7.55,0,0,0,1,''],['EU','IT',45.9,6.95,45.9,6.95,.2,55,0,0,'Mont-Blanc-Tunnel'],
+['IT','EU',41.13,16.86,41.31,19.45,10,130,55,0,'Fähre Bari–Durrës'],['IT','SIZ',38.22,15.63,38.19,15.56,.8,42,3,1,'Fähre Messina'],['IT','SAR',43.55,10.3,40.92,9.52,9,125,45,0,'Fähre Livorno–Olbia'],['EU','KOR',43.69,7.28,42.7,9.45,6,105,45,0,'Fähre Nizza–Bastia'],['IT','KOR',43.55,10.3,42.7,9.45,4.5,85,35,0,'Fähre Livorno–Bastia'],['KOR','SAR',41.39,9.16,41.24,9.19,1.2,45,18,0,'Fähre Bonifacio'],['SIZ','MT',36.73,14.85,35.9,14.51,2,110,55,0,'Fähre Pozzallo–Malta'],['IB','BAL',41.36,2.18,39.55,2.63,7.7,150,50,0,'Fähre Barcelona–Palma'],
+['EU','KRE',37.94,23.64,35.34,25.14,9,120,42,0,'Fähre Piräus–Iraklio'],['EU','TR',41.05,29.03,41.05,29.03,.3,3,0,1,'Bosporus'],['TR','GE',41.52,41.55,41.52,41.55,1.2,0,0,0,'Grenze Sarpi'],['GE','AM',41.24,44.83,41.24,44.83,.8,0,0,0,'Grenze Sadachlo'],['EU','RU',54.75,31,54.75,31,3,0,0,0,'Grenze'],['BT','RU',57.8,28.3,57.8,28.3,3,0,0,0,'Grenze']];
+const CHAIN={};
+function chains(a,b){const k=a+b;if(CHAIN[k])return CHAIN[k];const o=[];
+  (function go(x,path,seen){if(x===b){o.push(path);return}if(path.length>=5)return;for(const c of CROSS){if(c[0]===x&&!seen.includes(c[1]))go(c[1],path.concat([[c,0]]),seen.concat(c[1]));else if(c[1]===x&&!seen.includes(c[0]))go(c[0],path.concat([[c,1]]),seen.concat(c[0]))}})(a,[],[a]);
+  return CHAIN[k]=o}
+const HILLY={NOR:1.55,ISL:1.4,FRO:1.7,ALB:1.55,MNE:1.6,BIH:1.5,KOS:1.4,MKD:1.4,SRB:1.35,CRO:1.35,GRE:1.4,SUI:1.32,GEO:1.45,ARM:1.45,ROU:1.35,BUL:1.35,SCO:1.35,AND:1.6};
+const SLOW={ALB:.75,MNE:.72,BIH:.72,KOS:.8,MKD:.85,ROU:.82,MDA:.75,GEO:.72,ARM:.72,ISL:.8,NOR:.82,UKR:.8,BLR:.9,KAZ:.85,LVA:.88,EST:.9,FRO:.75,AZE:.8,TUR:.9};
+const RC=new Map();
+/* Straßenweg: km, Fahrstunden, Fährstunden, Fährkosten, Bahn möglich */
+function road(A,B){const key=A.lat.toFixed(2)+A.lon.toFixed(2)+B.lat.toFixed(2)+B.lon.toFixed(2);if(RC.has(key))return RC.get(key);
+  const ra=land(A),rb=land(B);let best=null,rail=null;const f=Math.max(1.27,(((HILLY[A.cc]||1.27)+(HILLY[B.cc]||1.27))/2)),v=((SLOW[A.cc]||1)+(SLOW[B.cc]||1))/2;
+  for(const ch of chains(ra,rb)){let km=0,h=0,e=0,e2=0,la=A.lat,lo=A.lon,r=1;const tx=[];
+    for(const[c,rev]of ch){const p=rev?[c[4],c[5],c[2],c[3]]:[c[2],c[3],c[4],c[5]];km+=hav(la,lo,p[0],p[1]);la=p[2];lo=p[3];h+=c[6];e+=c[7];e2+=c[8];if(!c[9])r=0;if(c[10])tx.push(c[10])}
+    km+=hav(la,lo,B.lat,B.lon);km=Math.max(1.5,km*(km<12?1.45:f));const V=km<15?32:km<40?48:km<100?66:km<250?86:98,dh=km/(V*v),w={km,dh,fh:h,fe:e,fp:e2,tx,rail:r},s=dh+h+(e/60);w.s=s;
+    if(!best||s<best.s)best=w;if(r&&(!rail||s<rail.s))rail=w}
+  const o=best?{...best,railW:rail}:null;if(RC.size>9000)RC.clear();RC.set(key,o);return o}
+const TOLL={FRA:.075,ITA:.07,ESP:.02,POR:.07,GRE:.05,CRO:.06,SRB:.035,POL:.01,TUR:.02,NOR:.03,BIH:.02,MKD:.03,ALB:.01,MNE:.01},VIG={SUI:43,AUT:13,CZE:13,SVN:16,HUN:18,SVK:12,ROU:7,BUL:8};
+const FUEL=.13;
+/* Alle Verkehrsmittel für eine Strecke. Ergebnis: {m,h,eur,win(dep)->bool,tx} */
+const LC=new Map();
+function modes(A,B,d,cfg){
+  const key=[A.lat.toFixed(2),A.lon.toFixed(2),B.lat.toFixed(2),B.lon.toFixed(2),d,cfg.dt?1:0,cfg.bc?1:0].join();if(LC.has(key))return LC.get(key);
+  const o={},r=road(A,B),dem=.82+h01(A.lat.toFixed(1),B.lat.toFixed(1),d,'dem')*.5,small=x=>x.lv>=5?.35:x.lv===4?.2:0;
+  if(r){
+    {const far=Math.max(0,r.km-180),t=B.cc!=='DE'?(TOLL[B.cc]||0)*far:A.cc!=='DE'&&A.cc?(TOLL[A.cc]||0)*far:0,v=B.cc!==A.cc?(VIG[B.cc]||0):0;o.auto={m:'auto',h:r.dh+Math.floor(r.dh/3.01)*.33+r.fh,eur:r.km*FUEL+t+v+r.fe,km:r.km,drive:r.dh,tx:r.tx.join(', ')+(v?(r.tx.length?', ':'')+'Vignette':'')}}
+    if(r.railW&&r.railW.km<2600){const w=r.railW,km=w.km*1.04,q=(SLOW[B.cc]||1)*(/^(POL|CZE|HUN|SVK|SRB|CRO|BUL|LTU)$/.test(B.cc)?.85:1),v=km<12?20:km<40?36:km<120?58:km<250?82:108;
+      const h=km/(v*Math.min(1,q*1.0))+(km<12?.15:.35)+small(A)+small(B)+w.fh;let e=km<=60?2.4+km*.21:1.42*Math.pow(km,.665)*(.75+dem*.25)+w.fp;const de=A.cc==='DE'&&B.cc==='DE';if(/^(POL|CZE|HUN|SVK|ROU|SRB|BUL|TUR|LTU)$/.test(B.cc)&&/^(POL|CZE|HUN|SVK|ROU|SRB|BUL|TUR|LTU)$/.test(A.cc))e*=.5;
+      if(cfg.bc)e*=de?.5:.78;const nz=h>7.5&&h<17;
+      if(km>=70||!(cfg.dt&&de))o.bahn={m:'bahn',h,eur:e,km,win:t=>{const x=t%1440,z=(t+h*60)%1440;return nz&&x>=1080&&x<=1410?true:h<=19&&x>=300&&(x+h*60)<=1440+70},tx:w.tx.filter(x=>/tunnel/i.test(x)).length?'Eurostar':'' };
+      if(cfg.dt&&de&&km<950){const hr=km/(km<12?20:km<40?34:km<120?50:62)+.2+Math.floor(km/110)*.22+small(A)+small(B);o.regio={m:'regio',h:hr,eur:0,km,win:t=>{const x=t%1440;return x>=285&&x+hr*60<=1440+50},tx:'Deutschlandticket'}}}
+    if(r.km>=85&&r.km<1700&&r.fh<9){const h=(r.dh*1.32+r.fh+.55)+small(A)*1.4+small(B)*1.4;o.bus={m:'bus',h,eur:(6.5+.047*r.km)*dem+r.fp*.6+(small(A)+small(B))*9,km:r.km,win:t=>{const x=t%1440;return x>=330||x<=30},tx:''}}}
+  const fl=flight(A,B,d,cfg,dem);if(fl)o.flug=fl;
+  if(LC.size>12000)LC.clear();LC.set(key,o);return o}
+const APC=new Map();
+function airports(P){const k=P.lat.toFixed(2)+P.lon.toFixed(2);if(APC.has(k))return APC.get(k);const l=land(P),q={GB:'GB',IE:'IE NI',IS:'IS',FO:'FO',MT:'MT',CY:'CY',IL:'IL',KZ:'KZ',AZ:'AZ',KAN:'ES-K',BAL:'ES-B',AZO:'PT-A',MAD:'PT-M',SIZ:'IT-S',SAR:'IT-D',KOR:'FR-C',KRE:'GR-K',AX:'FI-A',RU:'RU'}[l],iso=/-|GB|IE|NI|IS|FO|MT|CY|IL|KZ|AZ|RU/;
+  const o=[];D.AP.forEach((a,i)=>{const d=hav(P.lat,P.lon,a[2],a[3]);if(d>(l==='KZ'?620:l==='IS'?420:330))return;if(q?!q.split(' ').includes(a[5]):iso.test(a[5]))return;const h=.25+d*1.27/(l==='KZ'||l==='IS'?72:68),c=3+d*1.27*.13;o.push({i,a,d,h,c,g:c+h*11+(a[4]-1)*6})});
+  o.sort((x,y)=>x.g-y.g);const r=o.slice(0,5);APC.set(k,r);return r}
+function flight(A,B,d,cfg,dem){
+  const gc=hav(A.lat,A.lon,B.lat,B.lon);if(gc<260&&land(A)===land(B))return null;let best=null;
+  for(const x of airports(A))for(const y of airports(B)){if(x.i===y.i)continue;const D0=hav(x.a[2],x.a[3],y.a[2],y.a[3]);if(D0<180)continue;
+    const s=x.a[4]+y.a[4],k=x.i<y.i?x.i+'-'+y.i:y.i+'-'+x.i,z=h01(k,'route'),dom=x.a[5].slice(0,2)===y.a[5].slice(0,2);let dir=s===2||(s===3&&z<.8)||(s===4&&D0<2600&&z<(x.a[4]===2?.5:.42))||(s===5&&z<.12)||(dom&&s<=4&&(y.a[4]===1||x.a[4]===1));if(D0>3300&&s>2)dir=false;
+    if(dir&&s>=3&&h01(k,WD(d),'tag')>(dom?.95:.72))dir=false;const daily=s===2;
+    const day=.72+h01(k,d,'p')*.85+(WD(d)===5||WD(d)===0?.12:0);let e=(26+.052*D0)*day,h=D0/760+.55;if(s===4||s===3&&z<.5)e*=.82;if(!dir){e=e*1.2+58+(s>4?28:0);h+=2.6}if(x.a[4]===3||y.a[4]===3)e+=26;
+    const dt=cfg.dt,c1=dt&&A.cc==='DE'?0:x.c,c2=dt&&B.cc==='DE'?0:y.c,H=x.h+1.75+h+.6+y.h,E=e+c1+c2,g=E+H*11;
+    if(!best||g<best.g)best={g,m:'flug',h:H,eur:E,km:D0,pre:x.h+1.75,air:h,tx:`${x.a[1]} – ${y.a[1]}${dir?'':' mit Umstieg'}`,fe:e,te:c1+c2,x:x.i,y:y.i,dir}}
+  if(best){const p=best.pre*60,L=best.air*60;best.win=t=>{const q=(t+p)%1440;return q>=360&&q<=1290&&q+L<=1500}}
+  return best}
+const ML={auto:'Auto',bahn:'Bahn',regio:'Regionalzug',bus:'Fernbus',flug:'Flug',fuss:'Zu Fuß'};
+/* Unterkunft pro Nacht */
+function lodging(P,d,kind){if(kind==='auto')return 0;const b=hotBase(P.cc),q=P.big?1.18:P.lv>=4?.92:1,w=WD(d),x=(w===6?1.18:w===5?1.1:1)*(.85+h01(P.o,d,'hot')*.45)*(P.der?1.12:1);return b[kind==='hotel'?1:0]*q*x}
+/* Zuschauer und Eintritt */
+const VAL=i=>W.str[i];
+function venue(m){const c=D.C[m.h];if(m.v){if(m.v.c!=null){const x=D.C[m.v.c];return{lat:x[1],lon:x[2],st:x[3],o:x[8],cc:x[6],cap:x[4],g:x[3]+'@'+x[8],lv:1,big:1}}return{lat:m.v.lat,lon:m.v.lon,st:m.v.n,o:m.v.o,cc:m.c==='DE'||m.k==='DFB'?'DE':m.c,cap:m.v.cap,g:m.v.g,lv:1,big:1}}
+  return{lat:c[1],lon:c[2],st:c[3],o:c[8],cc:c[6],cap:c[4],g:gKey(m.h),lv:lvOf(m.h),big:c[4]>30000}}
+const derOf=m=>DERBY.get(dk(m.h,m.a));
+function crowd(m){const v=venue(m),r=rng(W.seed,m.i,'zu'),dx=derOf(m),b=dx?1+dx[3]*.16:1,lv=m.c==='EU'?1:Math.max(m.lv,m.cup?m.lv:0),s=W.str[m.h],de=D.C[m.h][6]==='DE';let cap=v.cap||[0,20000,12000,6000,2500,1200,700,500][Math.min(7,v.lv)],n;
+  if(isII(m.h))n=(v.lv<=3?900:v.lv===4?380:130)*(.5+r())*b*(dx?1.6:1);
+  else if(de&&!m.cup||de&&m.k==='DFB'&&m.lv<=2)n=cap*({1:.965,2:.84,3:cap>14000&&s>54?.72:.55,4:cap>9000&&s>47?.3:.2,5:.16,6:.13}[Math.min(6,v.lv)])*(.85+r()*.3)*b;
+  else if(de)n=m.k==='DFB'?cap*(v.lv<=2?.86:.93)*(.9+r()*.2):cap*(m.rn==='Finale'?.55:.2)*(.6+r()*.8)*b;
+  else n=cap*Math.min(.98,Math.max(.12,(s-40)/50))*(.8+r()*.35)*b*(m.cup&&m.c!=='EU'?.75:1);
+  if(m.rn==='Finale'&&m.c==='EU')n=cap*.99;if(m.k==='DFB'&&m.rn==='Finale')n=cap;if(!v.cap&&v.lv>=4)n=Math.min(n,cap);if(v.lv>=5)n=Math.min(n,3800+r()*400);
+  return Math.max(28,Math.round(Math.min(cap*(cap>3000?.995:1),n)))}
+const TIX={ENG:58,ESP:48,ITA:36,FRA:30,NED:29,BEL:24,POR:24,TUR:20,SUI:32,AUT:26,SCO:34,DEN:22,NOR:27,SWE:23,GRE:22,ISR:22,POL:13,CZE:13,HUN:12,CRO:15,IRL:17,ISL:17,CYP:14,FIN:17,NIR:15,WAL:11,FRO:13,SVN:10,ROU:10,SRB:9,RUS:14,SVK:9,LUX:10,KAZ:7,AZE:5,MLT:8,GIB:5,AND:0,SMR:5,EST:8,LVA:7,LTU:8};
+function ticket(m){const dx=derOf(m),q=h01(m.i,'tx');let p,cc=D.C[m.h][6];
+  if(m.k==='UCL')p=cc==='ENG'||cc==='ESP'?72:cc==='DE'||cc==='ITA'||cc==='FRA'?52:34;else if(m.k==='UEL')p=30;else if(m.k==='UECL')p=20;
+  else if(cc==='DE'){const l=lvOf(m.h);p=[0,29,21,16,13,9,6,5][Math.min(7,l)];if(isII(m.h))p=Math.min(p,8);if(m.k==='DFB')p*=1.25}
+  else{p=TIX[cc]==null?8:TIX[cc];if(m.cup)p*=.8}
+  if(m.rn!=='Finale')p*=.8+.4*h01('px'+m.h,'tk');   // jeder Verein hat sein eigenes Preisniveau
+  if(m.rn==='Finale')p*=m.k==='UCL'?3.4:m.c==='EU'?2.6:2.2;if(dx&&dx[3]>1)p*=1.2;const v=venue(m),n=crowd(m),full=v.cap>9000&&n>=v.cap*.975;let so=full&&q<.62;if(so)p=p*2.1+8;
+  return{p:Math.round(p),so,n,full}}
+/* Reiseplan: Spiele nacheinander, Heimweg zwischendurch oder Übernachten vor Ort */
+const T0=m=>m.d*1440+m.t, TE=m=>T0(m)+(m.cup&&!m.lp?140:115);
+const n3=(a,b)=>{let n=0;for(let d=Math.floor((a-180)/1440)+1;d*1440+180<=b;d++)n++;return n};         // Nächte = 3-Uhr-Marken im Zeitraum
+const nightDays=(a,b)=>{const o=[];for(let d=Math.floor((a-180)/1440)+1;d*1440+180<=b;d++)o.push(d-1);return o};
+const PL=m=>{const v=venue(m);v.der=!!derOf(m);v.m=m;return v};
+function latest(x,from,to){                           // spätestmögliche Abfahrt, Ankunft bis "to"
+  let t=Math.floor((to-x.h*60)/5)*5;if(!x.win)return t>=from?t:null;for(let i=0;i<220&&t>=from;i++,t-=20)if(x.win(t))return t;return null}
+function earliest(x,from){let t=Math.ceil(from/5)*5;if(!x.win)return t;for(let i=0;i<150;i++,t+=20)if(x.win(t))return t;return null}
+const PREF={sparsam:3,normal:9,schnell:26};
+function segment(ms,cfg,o,from,car,li){                // home -> Spiele -> home, car = ganzer Abschnitt mit dem Auto
+  const w=PREF[o.pref]||9,buf=o.buf,home=cfg.home,legs=[],stays=[];let pos=home,t=from,cost=0,val=0,ok=1,why='';
+  for(let i=0;i<=ms.length;i++){
+    const last=i===ms.length,m=ms[i],to=last?home:PL(m),dl=last?0:T0(m)-buf,key=last?'z'+ms[i-1].i+ms[i-1].d:m.i+m.d,M=modes(pos,to,last?Math.floor(t/1440):m.d,cfg);let best=null;const alt={},near=hav(pos.lat,pos.lon,to.lat,to.lon)<2.2&&pos!==home&&to!==home;
+    const ks=car?['auto']:near?['fuss']:['regio','bahn','bus','flug'];if(near)M.fuss={m:'fuss',h:.45,eur:0,km:2,tx:''};
+    for(const k of ks){let x=M[k];if(!x)continue;let dep,extra=0;if(car&&x.drive>10)extra=Math.floor((x.drive-.01)/10);const X=extra?{...x,h:x.h+extra*9.5}:x;
+      dep=last?earliest(X,t):latest(X,t,dl);if(dep==null)continue;const arr=dep+X.h*60;
+      const nb=pos===home?[]:nightDays(t+90,dep),na=last?[]:nightDays(arr,T0(m)),kind=o.bed==='auto'&&!car?'hostel':o.bed;
+      let lc=0;nb.forEach(d=>lc+=lodging(pos,d,kind));na.forEach(d=>lc+=lodging(to,d,kind));for(let e=0;e<extra;e++)lc+=lodging(pos.cc&&pos!==home?pos:to,Math.floor(dep/1440),kind);
+      const vac=cfg.vac&&!last?nb.length+na.length:0,g=x.eur+lc+X.h*w+vac*w*2.2,c={k,x,dep,arr,nb,na,extra,lc,g,kind};alt[k]=c;if(!best||g<best.g)best=c}
+    const ch=o.legs&&o.legs[key];if(!car&&ch&&alt[ch])best=alt[ch];
+    if(!best){ok=0;why=last?'Kein Weg nach Hause gefunden':from>-1e9&&i===0?`Für ${cN(m.h)} – ${cN(m.a)} ist es schon zu spät`:`${cN(m.h)} – ${cN(m.a)} ist ${i?'nach dem Spiel davor ':''}nicht rechtzeitig zu erreichen`;return{ok,why,key,m}}
+    legs.push({key,from:pos,to,home:last,first:i===0,...best,alt,m});cost+=best.x.eur+best.lc;val+=best.g;pos=to;t=last?best.arr:TE(m)+20}
+  return{ok,legs,cost,val,car,dep:legs[0].dep,arr:legs[legs.length-1].arr,ms}}
+function planTour(ms,cfg,o,from){                      // o:{pref,buf,bed,car:{idx:bool},gap:{key:'home'|'stay'},legs}
+  ms=ms.slice().sort((a,b)=>T0(a)-T0(b));if(!ms.length)return null;const n=ms.length,memo={};
+  for(let i=1;i<n;i++)if(T0(ms[i])<TE(ms[i-1]))return{ok:0,why:`${cN(ms[i].h)} – ${cN(ms[i].a)} überschneidet sich mit ${cN(ms[i-1].h)} – ${cN(ms[i-1].a)}`,ms};
+  /* beste Aufteilung in Abschnitte: dynamische Planung über die Rückkehr nach Hause */
+  const seg=(i,j,f)=>{const k=i+'-'+j+'-'+Math.round(f);if(memo[k])return memo[k];const sm=ms.slice(i,j),set=sm.map(m=>o.mode&&o.mode[m.i+m.d]).find(x=>x);let c=null;
+    if(cfg.car&&set!=='oepnv')c=segment(sm,cfg,o,f,1);let p=set==='auto'&&cfg.car?null:segment(sm,cfg,o,f,0);
+    let r=c&&c.ok&&(!p||!p.ok||c.val<=p.val)?c:p||c;if(r&&r.ok){r.other=r===c?p:c;}return memo[k]=r};
+  let best=null,fail=null;
+  (function go(i,f,acc,val){if(best&&val>=best.val)return;if(i===n){best={segs:acc,val};return}
+    for(let j=i+1;j<=n;j++){let bad=0;for(let q=i+1;q<j;q++)if(o.gap&&o.gap[ms[q].i+ms[q].d]==='home')bad=1;if(bad)break;if(j<n&&o.gap&&o.gap[ms[j].i+ms[j].d]==='stay')continue;const s=seg(i,j,f);if(!s||!s.ok){if(s&&(!fail||j>=fail.j))fail={...s,j};continue}if(n>5&&j<n&&T0(ms[j])-TE(ms[j-1])<360&&hav(PL(ms[j]).lat,PL(ms[j]).lon,PL(ms[j-1]).lat,PL(ms[j-1]).lon)<120)continue;go(j,s.arr+30,acc.concat(s),val+s.val)}})(0,from,[],0);
+  if(!best)return{ok:0,why:(fail&&fail.why)||'Diese Kombination passt zeitlich nicht',ms};
+  const segs=best.segs;let travel=0,bed=0,nights=0,km=0,hrs=0;for(const s of segs)for(const l of s.legs){travel+=l.x.eur;bed+=l.lc;nights+=l.nb.length+l.na.length+l.extra;km+=l.x.km;hrs+=l.x.h}
+  const tk=ms.map(ticket),tix=tk.reduce((s,x)=>s+x.p,0);let vac=0;if(cfg.vac)for(const s of segs)vac+=vacation(s.dep,s.arr);
+  return{ok:1,ms,segs,travel,bed,nights,km,hrs,tk,tix,vac,total:Math.round(travel+bed)+tix,dep:segs[0].dep,arr:segs[segs.length-1].arr}}
+function vacation(a,b){let v=0;for(let d=Math.floor(a/1440);d<=Math.floor(b/1440);d++){const w=WD(d);if(w===0||w===6||isHoliday(d))continue;const o=Math.min(b,d*1440+990)-Math.max(a,d*1440+480);if(o>270)v+=1;else if(o>45)v+=.5}return v}
+/* Verspätungen: Chance je Verkehrsmittel [klein, groß, Ausfall] */
+const DEL={auto:[.22,.05,.004],bahn:[.34,.11,.025],regio:[.3,.09,.03],bus:[.3,.08,.008],flug:[.2,.08,.018],fuss:[0,0,0]};
+function delay(k,h,r){const p=DEL[k],q=r(),s=r(),f=Math.min(1.5,.55+h*.16);if(q<p[2]*f)return[210+s*200,2];if(q<(p[1]+p[2])*f)return[50+s*85,1];if(q<(p[0]+p[1]+p[2])*f)return[8+s*32,0];return[0,-1]}
+function missP(k,h,buf){let n=0;const r=rng(k,Math.round(h*2),Math.round(buf/5));for(let i=0;i<400;i++)if(delay(k,h,r)[0]>buf+45)n++;return n/400}
+
+/* Spielstand und Spielregeln */
+let S=null;
+const today=()=>Math.floor(S.t/1440);
+const known=m=>TE(m)<=S.t;
+const cfgOf=()=>S.cfg;
+const eur=n=>Math.round(n).toLocaleString('de-DE')+' €';
+function newGame(c,seed){
+  S={v:1,seed:seed||Math.random().toString(36).slice(2,9),cfg:c,money:c.budget,vacLeft:c.vacN||0,y:2026,sel:[],opt:defOpt(),visits:[],led:[],stars:[],ach:{},goals:[],seas:[],tn:0,ts:Date.now()};
+  initWorld(S.seed,!!c.risk);S.t=W.a*1440+480;startSeason(1);return S}
+const defOpt=()=>({pref:'normal',buf:45,bed:c0()});
+const c0=()=>'hostel';
+function book(txt,e,cat,d){S.led.push({d:d==null?today():d,x:txt,e:Math.round(e),c:cat});S.money=Math.round(S.money-e)}
+function startSeason(first){const c=S.cfg;
+  if(!first){S.money+=c.budget;S.vacLeft=c.vacN||0;S.led.push({d:today(),x:'Neues Jahresbudget',e:-c.budget,c:'budget'})}
+  else S.led.push({d:today(),x:'Startbudget',e:-c.budget,c:'budget'});
+  if(c.bc&&c.bcPay)book('BahnCard 50',244,'abo');if(c.dt&&c.dtPay)book('Deutschlandticket, 12 Monate',756,'abo');
+  S.goals=mkGoals();S.y=W.y}
+function loadGame(o){S=o;S.opt=Object.assign(defOpt(),S.opt);initWorld(S.seed,!!S.cfg.risk);let g=0;while(W.y<S.y&&g++<80)endYear();return S}
+/* Zeit vorstellen, über den 1. Juli hinweg mit Saisonwechsel */
+function goTo(t){let sum=null;S.t=Math.max(S.t,Math.round(t));while(S.t>=W.b*1440){sum=closeSeason();endYear();startSeason()}return sum}
+function closeSeason(){const vs=S.visits.filter(v=>v.y===W.y),o={y:W.y,n:vs.length,g:vs.filter(v=>v.nw).length,km:Math.round(vs.reduce((s,v)=>s+(v.km||0),0)),left:S.money,goals:S.goals.map(g=>({x:goalTxt(g),ok:!!g.ok})),
+    ch:['D1','D2','D3'].map(l=>finalOrder(W.S[l][0])[0]),dfb:W.cups.DFB.win,cl:W.cups.UCL.win,up:W.o.D2.slice(0,2).concat(W.relW1!==W.o.D1[15]?[W.o.D2[2]]:[]),dn:W.o.D1.slice(16).concat(W.relW1!==W.o.D1[15]?[W.o.D1[15]]:[])};
+  const f=S.cfg.fav;if(f!=null){for(const l in W.T)if(W.T[l].includes(f)){const s=W.S[l][0];o.fav={l,p:table(s,1e9).findIndex(x=>x.i===f)+1}}}
+  S.seas.push(o);return o}
+/* sichtbar? Auslosung noch offen, Nachholtermin noch unbekannt, Reisewarnung */
+function visible(m){const n=today();if(m.rev!=null&&n<m.rev)return false;if(!m.ph&&m.cx&&n<=m.cx.d)return false;return true}
+const locked=m=>!S.cfg.war&&WARN.has(venue(m).cc);
+const frostP=m=>S.cfg.risk&&m.c==='DE'&&m.lv>=3&&!m.mv?icy(m):0;
+function dayMatches(d){return(W.day.get(d)||[]).filter(visible)}
+function getSel(s){return(W.day.get(s.d)||[]).find(m=>m.i===s.i)}
+const VG=()=>{const s=new Map();for(const v of S.visits)if(!v.off)s.set(v.g,(s.get(v.g)||0)+1);return s};
+let VGc=null,VGn=-1;const seenG=()=>{if(VGn!==S.visits.length||!VGc||VGc.S!==S){VGc=VG();VGc.S=S;VGn=S.visits.length}return VGc};
+const isNew=m=>!seenG().has(venue(m).g);
+const clubSeen=i=>seenG().has(gKey(i));
+/* Bedeutung eines Spiels von 0 bis 100 */
+function heat(m){const d=derOf(m),x=(W.str[m.h]+W.str[m.a])/2;return Math.min(100,Math.round(x*.72+(d?d[3]*9:0)+(m.rn==='Finale'?18:m.rn==='Halbfinale'?10:0)+(m.k==='UCL'?8:0)))}
+function curPlan(){const ms=S.sel.map(getSel).filter(Boolean);return ms.length?planTour(ms,S.cfg,S.opt,S.t):null}
+const estC=new Map();
+function est(m){const k=S.tn+m.i+m.d+S.opt.pref+S.opt.bed+S.opt.buf+(S.t>m.d*1440-4320?S.t:0);if(estC.has(k))return estC.get(k);const p=planTour([m],S.cfg,{pref:S.opt.pref,buf:S.opt.buf,bed:S.opt.bed},S.t);if(estC.size>6000)estC.clear();estC.set(k,p);return p}
+/* Tour durchführen */
+function runTour(p){
+  const r=rng(S.seed,'tour',S.tn,S.t),rk=S.cfg.risk,ev=[],res=[];S.tn++;const newV=[],tid=S.tn;let extra=0,shift=0;
+  for(const s of p.segs){let kmS=s.legs.reduce((a,l)=>a+l.x.km,0)/s.ms.length;
+    for(const l of s.legs){const[dl,g]=rk?delay(l.x.m,l.x.h,r):[0,-1],arr=l.arr+dl,wh=l.home?'nach Hause':'nach '+l.to.o;
+      if(dl>=8)ev.push({t:l.dep,b:g>0,x:g===2?`${{auto:'Panne mit dem Auto',bahn:'Zug ausgefallen',regio:'Zug ausgefallen',bus:'Bus kommt nicht',flug:'Flug gestrichen, umgebucht'}[l.x.m]}: ${Math.round(dl)} Minuten später ${wh}`:`${{auto:'Stau',bahn:'Verspätung im Fernverkehr',regio:'Anschluss verpasst',bus:'Bus im Stau',flug:'Flug verspätet'}[l.x.m]}: ${Math.round(dl)} Minuten später ${wh}`});
+      if(g===2){const e=l.x.m==='auto'?70+r()*90:l.home?hotBase(l.from.cc)[0]:0;if(e){extra+=e;ev.push({t:l.dep,b:1,x:l.x.m==='auto'?`Pannendienst und Ersatzteil: ${eur(e)}`:`Ungeplante Nacht unterwegs: ${eur(e)}`})}if(l.home)shift=Math.max(shift,dl)}
+      if(l.home)continue;const m=l.m,late=arr-T0(m),v=venue(m),tk=ticket(m),dx=derOf(m);
+      const o={i:m.i,d:m.d,t:m.t,y:W.y,k:m.k,kn:compName(m.k),c:m.c,lv:m.cup?0:m.lv,rn:m.rn||(m.r+1)+'. Spieltag',h:m.h,a:m.a,hn:cN(m.h),an:cN(m.a),g:v.g,st:v.st,o:v.o,cc:v.cc,lat:v.lat,lon:v.lon,n:tk.n,p:tk.p,km:Math.round(kmS),tr:tid,via:l.x.m,hl:lvOf(m.h)};
+      if(dx)o.der=[dx[0],dx[3]];
+      if(m.ph){o.off='Platz gesperrt';extra-=tk.p;ev.push({t:T0(m),b:1,x:`${cN(m.h)} – ${cN(m.a)}: Platz gefroren, Spiel kurzfristig abgesagt. Eintritt gibt es zurück.`})}
+      else if(late>45){o.off='verpasst';ev.push({t:T0(m),b:1,x:`${cN(m.h)} – ${cN(m.a)} verpasst. Ankunft ${Math.round(late)} Minuten nach Anstoß, der Ground zählt nicht.`})}
+      else{if(late>0)o.lt=Math.round(late);o.s=m.s;if(m.x)o.x=m.x;if(m.agg)o.agg=m.agg}
+      newV.push(o)}}
+  const seen=new Map(seenG());const g0=new Set(S.visits.filter(v=>!v.off).map(v=>v.cc));for(const o of newV)if(!o.off){if(!seen.has(o.g)){o.nw=1;seen.set(o.g,1)}if(!g0.has(o.cc)){o.nc=o.cc==='DE'?0:1;g0.add(o.cc)}}
+  const d=Math.floor(p.dep/1440),nm=newV.map(v=>v.o).filter((x,i,a)=>a.indexOf(x)===i).join(', ');
+  book('Fahrt: '+nm,p.travel,'fahrt',d);if(p.bed>=1)book(`Übernachtung (${p.nights}): ${nm}`,p.bed,'bett',d);if(p.tix)book('Eintritt: '+nm,p.tix,'karten',d);if(Math.round(extra))book('Unvorhergesehenes: '+nm,extra,'pech',d);
+  if(S.cfg.vac)S.vacLeft=Math.round((S.vacLeft-p.vac)*2)/2;
+  S.visits.push(...newV);const a0=Object.keys(S.ach).length;S.sel=[];S.opt=Object.assign(defOpt(),{pref:S.opt.pref,buf:S.opt.buf,bed:S.opt.bed});
+  const ach=checkAch(Math.floor(p.arr/1440)),goals=checkGoals();const ids=new Set(p.ms.map(m=>m.i));S.stars=S.stars.filter(x=>!ids.has(x));
+  const sum=goTo(p.arr+shift+20);
+  return{p,vis:newV,ev,ach,goals,extra:Math.round(extra),cost:p.total+Math.round(extra),sum}}
+/* Auswertung */
+function stats(vs){const v=(vs||S.visits).filter(x=>!x.off),u=f=>new Set(v.map(f)).size;
+  const land={},clubs={};v.forEach(x=>{land[x.cc]=(land[x.cc]||0)+1;clubs[x.g]=1});
+  return{n:v.length,g:u(x=>x.g),cc:u(x=>x.cc),ders:v.filter(x=>x.der).length,dn:u(x=>x.der?x.der[0]:'')-(v.some(x=>!x.der)?1:0),goals:v.reduce((s,x)=>s+x.s[0]+x.s[1],0),km:v.reduce((s,x)=>s+x.km,0),land,lv:l=>v.filter(x=>x.lv===l).length,v}}
+const vbOf=v=>D.C[v.h][6]==='DE'?D.C[v.h][9]:null;
+const ligaDone=l=>{const T=W.T[l],n=T.filter(clubSeen).length;return[n,T.length]};
+const sameDay=v=>{const c={};v.forEach(x=>c[x.d]=(c[x.d]||0)+1);return Math.max(0,...Object.values(c))};
+const ACH=[
+['erst','Erster Ground','Das erste Spiel besucht',s=>s.n/1],['g10','Zweistellig','10 verschiedene Grounds',s=>s.g/10],['g25','Viertelhundert','25 verschiedene Grounds',s=>s.g/25],['g50','Halbes Hundert','50 verschiedene Grounds',s=>s.g/50],['g100','Hunderter-Club','100 verschiedene Grounds',s=>s.g/100],['g250','Lebenswerk','250 verschiedene Grounds',s=>s.g/250],
+['dop','Doppelpack','2 Spiele an einem Tag',s=>sameDay(s.v)/2],['trip','Dreier an einem Tag','3 Spiele an einem Tag',s=>sameDay(s.v)/3],
+['tour4','Vierer-Tour','4 Spiele auf einer Tour',s=>{const c={};s.v.forEach(x=>c[x.tr]=(c[x.tr]||0)+1);return Math.max(0,...Object.values(c))/4}],
+['aus','Über die Grenze','Erstes Spiel im Ausland',s=>s.v.filter(x=>x.cc!=='DE').length],['c5','Fünf Fahnen','5 Länder',s=>s.cc/5],['c10','Zehn Fahnen','10 Länder',s=>s.cc/10],['c25','Halb Europa','25 Länder',s=>s.cc/25],
+['uk','British Isles','England, Schottland, Wales, Nordirland und Irland',s=>['ENG','SCO','WAL','NIR','IRL'].filter(c=>s.land[c]).length/5],['nord','Nordlicht','Ein Spiel nördlich des Polarkreises',s=>s.v.some(x=>x.lat>66.5)?1:0],['insel','Inselhopper','Spiele auf 4 Inseln oder Inselstaaten',s=>new Set(s.v.map(x=>land(x)).filter(l=>/^(IS|FO|MT|CY|SIZ|SAR|KOR|KRE|BAL|KAN|MAD|AZO|AX|IE)$/.test(l))).size/4],['zwerg','Zwergstaaten','Andorra, San Marino, Gibraltar und Luxemburg',s=>['AND','SMR','GIB','LUX'].filter(c=>s.land[c]).length/4],
+['alle6','Pyramide','Alle sechs deutschen Ligastufen',s=>[1,2,3,4,5,6].filter(l=>s.v.some(x=>x.lv===l&&x.c==='DE')).length/6],['land','Alle Verbände','Ein Spiel in jedem der 21 Landesverbände',s=>new Set(s.v.map(vbOf).filter(Boolean)).size/21],
+['bl','Bundesliga komplett','Alle 18 aktuellen Bundesliga-Grounds',()=>{const[a,b]=ligaDone('D1');return a/b}],['l2','2. Liga komplett','Alle aktuellen Zweitliga-Grounds',()=>{const[a,b]=ligaDone('D2');return a/b}],['l3','3. Liga komplett','Alle aktuellen Drittliga-Grounds',()=>{const[a,b]=ligaDone('D3');return a/b}],['ol','Eine Oberliga komplett','Alle Grounds einer Oberliga',()=>Math.max(...Object.keys(D.L).filter(l=>D.L[l].l===5).map(l=>{const[a,b]=ligaDone(l);return a/b}))],
+['d1','Derbyluft','Erstes Derby',s=>s.ders],['d10','Derbysammler','10 verschiedene Derbys',s=>s.dn/10],['d30','Derbyarchiv','30 verschiedene Derbys',s=>s.dn/30],['dint','Hexenkessel','3 große Derbys im Ausland',s=>new Set(s.v.filter(x=>x.der&&x.der[1]===3&&x.cc!=='DE').map(x=>x.der[0])).size/3],
+['fin','Endspiel','Ein Pokalfinale',s=>s.v.filter(x=>x.rn==='Finale').length],['eur','Flutlichtabend','Ein Spiel im Europapokal',s=>s.v.filter(x=>x.c==='EU').length],
+['tore','Torfestival','Ein Spiel mit 8 oder mehr Toren',s=>s.v.some(x=>x.s[0]+x.s[1]>=8)?1:Math.max(0,...s.v.map(x=>x.s[0]+x.s[1]))/8],['null','Geduldsprobe','Drei 0:0',s=>s.v.filter(x=>!x.s[0]&&!x.s[1]).length/3],['fam','Unter Freunden','Ein Spiel mit weniger als 60 Zuschauern',s=>s.v.some(x=>x.n<60)?1:0],['voll','Große Bühne','Ein Spiel mit mehr als 70.000 Zuschauern',s=>s.v.some(x=>x.n>70000)?1:0],
+['regio','Mit Bummelzug','10 Spiele mit dem Regionalzug',s=>s.v.filter(x=>x.via==='regio').length/10],['km','Einmal um die Erde','40.000 Reisekilometer',s=>s.km/40000],['treu','Treue Seele','10 Spiele des Lieblingsvereins',s=>S.cfg.fav==null?0:s.v.filter(x=>x.h===S.cfg.fav||x.a===S.cfg.fav).length/10],['pech','Umsonst gefahren','Ein Spiel verpasst oder vor gesperrtem Platz gestanden',()=>S.visits.some(x=>x.off)?1:0]];
+function checkAch(day){const s=stats(),o=[];for(const a of ACH)if(!S.ach[a[0]]&&a[3](s)>=1){S.ach[a[0]]=day||today();o.push(a)}return o}
+const RANK=[[0,'Sofafan'],[60,'Gelegenheitsgast'],[200,'Wochenendfahrer'],[500,'Hopper'],[1100,'Allesfahrer'],[2200,'Länderpunktjäger'],[4000,'Groundsammler'],[7000,'Legende']];
+function points(){let p=0;for(const v of S.visits){if(v.off)continue;p+=5+(v.nw?10:0)+(v.nc?25:0)+(v.der?v.der[1]*4:0)+(v.rn==='Finale'?15:0)+(v.lv>=5?3:0)}return p+Object.keys(S.ach).length*20+S.seas.reduce((s,x)=>s+x.goals.filter(g=>g.ok).length*30,0)+S.goals.filter(g=>g.ok).length*30}
+const rank=p=>{let r=0;RANK.forEach((x,i)=>{if(p>=x[0])r=i});return r};
+/* Saisonziele */
+const GT={g:[g=>`${g.n} neue Grounds`,(g,s)=>s.v.filter(x=>x.nw).length],c:[g=>`${g.n} verschiedene Länder`,(g,s)=>s.cc],d:[g=>`${g.n} Derbys`,(g,s)=>s.ders],lv:[g=>`${g.n} Spiele in der ${g.l}. Liga oder tiefer`,(g,s)=>s.v.filter(x=>x.c==='DE'&&x.lv>=g.l).length],vb:[g=>`${g.n} Landesverbände`,(g,s)=>new Set(s.v.map(vbOf).filter(Boolean)).size],
+ cc:[g=>`Ein Spiel in ${CN[g.x]}`,(g,s)=>s.land[g.x]||0],cup:[g=>`${g.n} Pokalspiele`,(g,s)=>s.v.filter(x=>x.lv===0).length],mon:[g=>`In ${g.n} verschiedenen Monaten ein Spiel`,(g,s)=>new Set(s.v.map(x=>new Date(x.d*864e5).getUTCMonth())).size],fav:[g=>`${g.n} Spiele von ${cN(g.x)}`,(g,s)=>s.v.filter(x=>x.h===g.x||x.a===g.x).length],tour:[g=>`Eine Tour mit ${g.n} Spielen`,(g,s)=>{const c={};s.v.forEach(x=>c[x.tr]=(c[x.tr]||0)+1);return Math.max(0,...Object.values(c))}]};
+const goalTxt=g=>GT[g.k][0](g),goalN=g=>GT[g.k][1](g,stats(S.visits.filter(v=>v.y===W.y)));
+function mkGoals(){const r=rng(S.seed,'ziele',W.y),b=S.cfg.budget,f=b<250?.25:b<500?.4:b<900?.6:b<1600?1:b<3000?1.5:b<6000?2.2:b<12000?3:4,n=S.seas.length,q=x=>Math.max(1,Math.round(x*f));
+  const pool=[{k:'c',n:q(3)},{k:'d',n:q(4)},{k:'lv',n:q(6),l:5},{k:'vb',n:Math.min(16,q(6))},{k:'cup',n:q(3)},{k:'tour',n:Math.min(5,2+Math.round(f))},{k:'cc',n:1,x:['NED','BEL','CZE','DEN','POL','AUT','SUI','FRA','ENG','ITA','LUX'][r()*11|0]}];
+  const o=[{k:'g',n:q(14+n)},{k:'mon',n:b<250?4:b<500?6:b<900?8:10}];if(S.cfg.fav!=null)o.push({k:'fav',n:q(3),x:S.cfg.fav});return o.concat(shuffle(pool,r).slice(0,5-o.length))}
+function checkGoals(){const o=[];for(const g of S.goals)if(!g.ok&&goalN(g)>=(g.n||1)){g.ok=1;o.push(g)}return o}
+/* Tourvorschläge für einen Zeitraum */
+function suggest(kind,from,to){
+  const h=S.cfg.home,sg=seenG();let c=[];for(let d=from;d<=to;d++)for(const m of dayMatches(d)){if(T0(m)<S.t+60||locked(m))continue;const v=venue(m),k=hav(h.lat,h.lon,v.lat,v.lon);if(k>(kind==='derby'||kind==='fern'?1900:kind==='billig'?170:330))continue;if(kind==='derby'&&!derOf(m))continue;if(kind==='fern'&&v.cc==='DE')continue;
+    c.push({m,k,v:(sg.has(v.g)?3:12)+(derOf(m)?derOf(m)[3]*(kind==='derby'?12:4):0)+W.str[m.h]*.09-k*(kind==='derby'?.012:kind==='fern'?.008:.05)})}
+  if(!c.length)return null;c.sort((a,b)=>b.v-a.v);c=c.slice(0,kind==='derby'||kind==='fern'?70:110);const B=S.cfg.budget,z=kind==='billig'?1:B<900?.6:Math.max(1,Math.min(5,B/2500)),cap=Math.min(S.money,(kind==='billig'?60:kind==='viele'?260:kind==='fern'?480:330)*z),lam=(kind==='billig'?.45:kind==='viele'?.1:.07)/Math.max(1,z*.7),   // reiche Hopper dürfen weiter weg
+   want=kind==='viele'?4:kind==='billig'?2:3;
+  const tr=ms=>{const p=planTour(ms,S.cfg,{pref:S.opt.pref,buf:S.opt.buf,bed:S.opt.bed},S.t);return p&&p.ok&&p.total<=cap&&(!S.cfg.vac||p.vac<=S.vacLeft)?p:null};
+  let pool=c.map(x=>{const p=tr([x.m]);return p?{...x,g:x.v-p.total*lam}:null}).filter(Boolean).sort((a,b)=>b.g-a.g);if(!pool.length)return null;
+  let best=null;for(const s of pool.slice(0,kind==='viele'?4:3)){let ms=[s.m],p=tr(ms),val=s.v;for(let q=1;q<want;q++){let bb=null;for(const x of pool.slice(0,45)){if(ms.includes(x.m)||ms.some(m=>venue(m).g===venue(x.m).g))continue;if(ms.some(m=>Math.abs(T0(m)-T0(x.m))<130))continue;const pp=tr(ms.concat(x.m));if(!pp)continue;const g=x.v+(kind==='viele'?8:0)-(pp.total-p.total)*lam;if(g>0&&(!bb||g>bb.g))bb={g,x,pp}}if(!bb)break;ms=ms.concat(bb.x.m);p=bb.pp;val+=bb.x.v+(kind==='viele'?8:0)}
+    const sc=val-p.total*lam;if(!best||sc>best.sc)best={sc,p}}
+  return best&&best.p}
+
+/* Oberfläche */
+D.DB.forEach(x=>{const k=dk(x[1],x[2]);if(!DERBY.has(k))DERBY.set(k,x)});
+const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WT=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'],MO=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const ymd=d=>{const x=new Date(d*864e5);return[x.getUTCDate(),x.getUTCMonth(),x.getUTCFullYear()]};
+const fD=d=>{const[a,b]=ymd(d);return`${WT[WD(d)].slice(0,2)}, ${a}. ${MO[b]}`},fDl=d=>{const[a,b,c]=ymd(d);return`${WT[WD(d)]}, ${a}. ${MO[b]} ${c}`},fS=d=>{const[a,b,c]=ymd(d);return`${a}.${b+1}.${String(c).slice(2)}`};
+const hm=t=>{const x=((Math.round(t)%1440)+1440)%1440;return String(x/60|0).padStart(2,'0')+':'+String(x%60).padStart(2,'0')},hrs=h=>{const m=Math.round(h*60);return m<60?m+' Min.':`${m/60|0}:${String(m%60).padStart(2,'0')} Std.`};
+const nf=n=>Math.round(n).toLocaleString('de-DE'),sais=y=>`${y}/${String(y+1).slice(2)}`,plu=(n,a,b)=>`${nf(n)} ${n===1?a:b}`;
+const IC={star:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"/></svg>',plus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',ok:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',x:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
+const FK='ghs-filter',SK='ghs-save',DK='ghs-draft';const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const F0=()=>({q:'',rad:150,cc:'',lv:0,der:0,neu:0,star:0,sort:'t'});
+let U={tab:'spiele',vp:0,f:Object.assign(F0(),ls.get(FK)),pg:40,lig:'D1',lt:'tab',rd:null,df:'alle',dq:'',dp:40,vpg:25,kf:0};
+/* ---------- Speichern: Browser und Konto ---------- */
+/* Der laufende Stand liegt unter SK, alle anderen in PARK: {sid:{ts,json}} oder {sid:{ts,del:1}}. sid ist auch die Dokument-Id im Konto. */
+let DB=null,CP='',svT=null,cloudOK=0,PARK=ls.get('ghs-parked')||{};const DIRTY=new Set();let busy=0;
+const newSid=()=>'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),keepPark=()=>ls.set('ghs-parked',PARK);
+const mark=sid=>{DIRTY.add(sid);push()};
+function save(){if(!S)return;S.sid=S.sid||'save';S.ts=Date.now();ls.set(SK,S);DIRTY.add(S.sid);clearTimeout(svT);svT=setTimeout(push,1200)}
+async function push(){if(!DB||!cloudOK||busy)return;busy=1;while(DIRTY.size){const id=[...DIRTY][0];DIRTY.delete(id);const x=S&&S.sid===id?{ts:S.ts,json:JSON.stringify(S)}:PARK[id];if(x)try{await DB.doc(CP+'/'+id).set(x)}catch(e){}}busy=0}
+const parkS=()=>{if(S){PARK[S.sid||'save']={ts:S.ts,json:JSON.stringify(S)};mark(S.sid||'save');keepPark()}};
+const parked=()=>Object.entries(PARK).filter(([k,x])=>x.json&&!(S&&S.sid===k)).sort((a,b)=>b[1].ts-a[1].ts);
+function wake(sid){const x=PARK[sid];if(!x||!x.json)return false;try{loadGame(JSON.parse(x.json))}catch(e){return false}S.sid=sid;delete PARK[sid];keepPark();ls.set(SK,S);U.vp=0;U.pg=40;U.new=0;U.rd=null;PLN=null;estC.clear();return true}
+async function cloud(){try{if(!window.claude||!claude.use)return;const[d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u)return;const id=await u.id();if(!id)return;CP='data/users/'+id;
+  const sn=await Promise.race([d.collection(CP).get(),new Promise((_,n)=>setTimeout(()=>n(new Error('Zeit')),10000))]);if(sn.metadata&&sn.metadata.fromCache)return;DB=d;cloudOK=1;const seen={};let re=0;
+  for(const q of sn.docs){const x=q.data();if(!x||!x.ts)continue;seen[q.id]=x.ts;const act=S&&S.sid===q.id,my=act?S.ts:PARK[q.id]?PARK[q.id].ts:0;if(x.ts<=my)continue;
+    if(x.del){PARK[q.id]={ts:x.ts,del:1};if(act){S=null;ls.del(SK);re=1}}else if(x.json){PARK[q.id]={ts:x.ts,json:x.json};if(act&&wake(q.id))re=1}}
+  if(!S&&!U.new&&!dlg.open){const p=parked()[0];if(p&&wake(p[0]))re=1}keepPark();
+  if(S&&S.ts>(seen[S.sid]||0))DIRTY.add(S.sid);for(const k in PARK)if(PARK[k].ts>(seen[k]||0)&&(PARK[k].json||seen[k]))DIRTY.add(k);push();
+  if(re){close();if(!U.new)render();toast('Spielstand aus deinem Konto geladen')}}catch(e){}}
+let tT;function toast(x){$('#toast').textContent=x;clearTimeout(tT);tT=setTimeout(()=>$('#toast').textContent='',3200)}
+/* ---------- Karte ---------- */
+const RD=(a)=>{const o=[];let x=0,y=0;for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];o.push(x/100,mer(y/100))}return o},mer=l=>Math.log(Math.tan(Math.PI/4+l*rad/2))/rad;
+let GEO=null;const geo=()=>GEO||(GEO={c:D.MAP.map(x=>[x[0],x[1].map(RD)]),b:D.BL.map(RD)});
+function mkMap(cv,o){                                 // o:{pts:[{lat,lon,col,r,m}],route:[[lat,lon]],home,rad,fit,free}
+  const M={cv,o,x:10.4,y:mer(51.2),z:30};const g=cv.getContext('2d');let W0=0,H0=0;
+  M.fit=(q)=>{const P=q.map(p=>[p[1],mer(p[0])]);let a=1e9,b=1e9,c=-1e9,d=-1e9;P.forEach(p=>{a=Math.min(a,p[0]);c=Math.max(c,p[0]);b=Math.min(b,p[1]);d=Math.max(d,p[1])});M.x=(a+c)/2;M.y=(b+d)/2;M.z=Math.max(5,Math.min(620,Math.min((W0-70)/Math.max(.2,c-a),(H0-60)/Math.max(.2,d-b))));M.draw()};
+  const X=l=>(l-M.x)*M.z+W0/2,Y=m=>H0/2-(m-M.y)*M.z;M.X=X;M.Y=Y;
+  M.draw=()=>{if(!W0)return;const r=devicePixelRatio||1;g.setTransform(r,0,0,r,0,0);g.fillStyle='#0b3f48';g.fillRect(0,0,W0,H0);const G=geo(),path=a=>{for(let i=0;i<a.length;i+=2){const x=X(a[i]),y=Y(a[i+1]);i?g.lineTo(x,y):g.moveTo(x,y)}g.closePath()};
+    for(const[k,ps]of G.c){g.beginPath();ps.forEach(path);g.fillStyle=k?'#17616b':'#114c55';g.fill();g.strokeStyle='#0b3f48';g.lineWidth=1;g.stroke()}
+    if(M.z>16){g.beginPath();G.b.forEach(path);g.fillStyle='#1e717c';g.fill();g.strokeStyle='#4d959d';g.lineWidth=.7;g.stroke()}
+    const h=M.o.home;if(h&&M.o.rad){g.beginPath();for(let i=0;i<=48;i++){const w=i/24*Math.PI,la=h.lat+M.o.rad/111*Math.cos(w),lo=h.lon+M.o.rad/111/Math.cos(h.lat*rad)*Math.sin(w);g.lineTo(X(lo),Y(mer(la)))}g.strokeStyle='#ffffff66';g.setLineDash([4,5]);g.lineWidth=1.3;g.stroke();g.setLineDash([])}
+    for(const p of M.o.pts){const x=X(p.lon),y=Y(mer(p.lat));if(x<-9||y<-9||x>W0+9||y>H0+9)continue;g.beginPath();g.arc(x,y,p.r||3,0,7);g.fillStyle=p.col;g.fill();if(p.ring){g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}}
+    const R=M.o.route;if(R&&R.length>1){g.beginPath();R.forEach((p,i)=>{const x=X(p[1]),y=Y(mer(p[0]));if(!i){g.moveTo(x,y);return}const q=R[i-1],a=X(q[1]),b=Y(mer(q[0]));g.quadraticCurveTo((a+x)/2+(y-b)*.13,(b+y)/2-(x-a)*.13,x,y)});g.strokeStyle='#ff6f59';g.lineWidth=3;g.stroke();R.forEach((p,i)=>{if(!i||p===R[0]||p[2])return;g.beginPath();g.arc(X(p[1]),Y(mer(p[0])),6,0,7);g.fillStyle='#ff6f59';g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()})}
+    if(h){const x=X(h.lon),y=Y(mer(h.lat));g.beginPath();g.moveTo(x-9,y+1);g.lineTo(x,y-8);g.lineTo(x+9,y+1);g.lineTo(x+6,y+1);g.lineTo(x+6,y+8);g.lineTo(x-6,y+8);g.lineTo(x-6,y+1);g.closePath();g.fillStyle='#fff';g.fill();g.strokeStyle='#072d34';g.lineWidth=1.5;g.stroke();g.font='700 14px Overpass,sans-serif';g.textAlign='center';g.lineWidth=4;g.strokeStyle='#072d34cc';g.strokeText(h.n,x,y+24);g.fillText(h.n,x,y+24)}};
+  M.zoom=(f,cx,cy)=>{cx=cx==null?W0/2:cx;cy=cy==null?H0/2:cy;const a=(cx-W0/2)/M.z+M.x,b=(H0/2-cy)/M.z+M.y;M.z=Math.max(5,Math.min(900,M.z*f));M.x=a-(cx-W0/2)/M.z;M.y=b-(H0/2-cy)/M.z;M.draw()};
+  const ro=new ResizeObserver(()=>{if(!cv.isConnected){ro.disconnect();return}const r=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(!w)return;const f=!W0;W0=w;H0=h;cv.width=w*r;cv.height=h*r;if(f&&M.o.fit)M.fit(M.o.fit);M.draw()});ro.observe(cv);
+  if(o.free)cv.style.touchAction='none';const P=new Map();let mv=0,pd=0;
+  cv.onpointerdown=e=>{P.set(e.pointerId,[e.offsetX,e.offsetY]);mv=0;cv.setPointerCapture(e.pointerId)};
+  cv.onpointermove=e=>{const p=P.get(e.pointerId);if(!p)return;const dx=e.offsetX-p[0],dy=e.offsetY-p[1];if(P.size===2){P.set(e.pointerId,[e.offsetX,e.offsetY]);const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)M.zoom(d/pd,(a[0]+b[0])/2,(a[1]+b[1])/2);pd=d;mv=99;return}mv+=Math.abs(dx)+Math.abs(dy);if(mv<5)return;P.set(e.pointerId,[e.offsetX,e.offsetY]);M.x-=dx/M.z;M.y+=dy/M.z;M.draw()};
+  cv.onpointerup=cv.onpointercancel=e=>{P.delete(e.pointerId);pd=0;if(mv<5&&e.type==='pointerup'&&M.o.hit){let b=null,bd=22;for(const p of M.o.pts){if(!p.m&&!p.v)continue;const d=Math.hypot(X(p.lon)-e.offsetX,Y(mer(p.lat))-e.offsetY)-(p.r||3)*.3;if(d<bd){bd=d;b=p}}if(b)M.o.hit(b)}};
+  cv.onwheel=e=>{if(!e.ctrlKey&&!o.free)return;e.preventDefault();M.zoom(e.deltaY<0?1.2:.83,e.offsetX,e.offsetY)};return M}
+let MP=null;const EUB=[[36,-9],[65,30]];
+const fitRad=(h,r)=>{const a=r/111,b=a/Math.cos(h.lat*rad);return[[h.lat-a,h.lon-b],[h.lat+a,h.lon+b]]};
+/* ---------- Bausteine ---------- */
+const mk=m=>m.i+'~'+m.d,byKey=k=>{const[i,d]=k.split('~');return(W.day.get(+d)||[]).find(m=>m.i===i)};
+const cn=m=>m.k==='REL'?m.rn:compName(m.k)+(m.cup&&m.rn?', '+m.rn:'');
+const isSel=m=>S.sel.some(s=>s.i===m.i&&s.d===m.d),isStar=m=>S.stars.includes(m.i);
+const dist=m=>{const v=venue(m),h=S.cfg.home;return hav(h.lat,h.lon,v.lat,v.lon)*1.27};
+const place=v=>(v.st?v.st+', ':'')+v.o+(v.cc!=='DE'?' ('+CN[v.cc]+')':'');
+function row(m){const v=venue(m),d=derOf(m),lk=locked(m),late=T0(m)<S.t+40,p=lk||late?null:est(m),s=isSel(m),nw=isNew(m),f=m.h===S.cfg.fav||m.a===S.cfg.fav;
+  return`<div class="row${s?' sel':''}"><b>${hm(m.t)}</b><button class="m" data-a="match" data-k="${esc(mk(m))}"><strong>${esc(cN(m.h))} – ${esc(cN(m.a))}</strong><span>${esc(cn(m))}${lk||late?'':', '+tkt(m)}</span><span>${esc(place(v))}</span>${d?`<span class="tg d">${esc(d[0])}</span>`:''}${f?'<span class="tg">Lieblingsverein</span>':''}${nw?'':'<span class="tg v">Ground schon besucht</span>'}</button><div class="c">${lk?'Reise-<br>warnung':late?'vorbei':p&&p.ok?`<strong>${eur(p.total)}</strong>`:'<strong>–</strong>'}${nf(dist(m))} km</div><button class="ib star${isStar(m)?' on':''}" data-a="star" data-k="${esc(mk(m))}" aria-label="${isStar(m)?'Von der Merkliste nehmen':'Merken'}" aria-pressed="${isStar(m)}">${IC.star}</button><button class="ib${s?' on':''}" data-a="add" data-k="${esc(mk(m))}" ${lk||late?'disabled':''} aria-label="${s?'Aus der Tour nehmen':'Zur Tour'}: ${esc(cN(m.h))} gegen ${esc(cN(m.a))}">${s?IC.ok:IC.plus}</button></div>`}
+const BMIN=100,BMAX=50000,BP=[[300,'Taschengeld'],[750,'Azubi'],[1500,'Normal'],[3000,'Gut verdient'],[6000,'Vielfahrer'],[15000,'Lottogewinn']];
+const grob=p=>p<10?Math.max(1,p):Math.round(p/5)*5,tkt=m=>{const t=ticket(m);return(t.so?'ausverkauft, Zweitmarkt ca. ':'Karte ca. ')+eur(grob(t.p))};   // nur Hausnummer, genau rechnet die Tour
+const tSpan=ms=>{const a=ms.map(m=>ticket(m)).filter(t=>!t.so).map(t=>t.p).sort((x,y)=>x-y);if(!a.length)return'';const l=grob(a[a.length*.1|0]),h=grob(a[Math.min(a.length-1,a.length*.9|0)]);return'Karten ca. '+(l===h?eur(l):l+' bis '+eur(h))};
+const op=(v,t,s)=>`<option value="${esc(v)}"${String(v)===String(s)?' selected':''}>${esc(t)}</option>`;
+/* ---------- Kopf ---------- */
+const TABS=[['spiele','Spielplan'],['ligen','Ligen'],['derbys','Derbys'],['karte','Karte'],['logbuch','Logbuch']];
+function head(){$('#stat').innerHTML=`<div><strong>${fS(today())}</strong><span>${WT[WD(today())]}</span></div><div><strong>${eur(S.money)}</strong><span>Budget</span></div>${S.cfg.vac?`<div><strong>${String(S.vacLeft).replace('.',',')}</strong><span>Urlaub</span></div>`:''}<div><strong>${seenG().size}</strong><span>Grounds</span></div>`;
+  $('#nav').innerHTML=TABS.map(([a,b])=>`<a href="#${a}"${U.tab===a?' aria-current="page"':''}>${b}</a>`).join('')}
+/* ---------- Spielplan ---------- */
+const clampP=()=>{const p=perStart(today());if(!U.vp||U.vp<p)U.vp=p;if(U.vp>=W.b)U.vp=perStart(W.b-1)};
+const perName=p=>{const e=Math.min(p+perLen(p)-1,W.b-1),[a,b]=ymd(p),[c,d]=ymd(e);return`${a}.${b!==d?' '+MO[b]:''} bis ${c}. ${MO[d]}`};
+const ccHit=(q,cc)=>{const n=(CN[cc]||'').toLowerCase();return q.length>3&&n&&(n.startsWith(q)||q.startsWith(n))};   // „Schweiz“ und „Schweizer“ finden das Land
+function list(p,ff){const f=ff||U.f,h=S.cfg.home,q=f.q.trim().toLowerCase(),o=[],n=today();for(let d=Math.max(p,n);d<p+perLen(p)&&d<W.b;d++)for(const m of dayMatches(d)){
+    if(TE(m)<S.t)continue;const lv=m.cup?0:m.lv;if(f.lv){if(f.lv==='p'?lv!==0:(lv!==+f.lv||lv>1&&m.c!=='DE'))continue}
+    const cc=m.c==='EU'?D.C[m.h][6]:m.c;if(f.cc==='DE'&&cc!=='DE')continue;if(f.cc==='A'&&cc==='DE')continue;if(f.cc==='EU'&&m.c!=='EU')continue;if(f.cc&&f.cc.length===3&&cc!==f.cc)continue;
+    if(f.star&&!isStar(m))continue;if(f.der&&!derOf(m))continue;const c=D.C[m.h];if(!m.v&&+f.rad&&hav(h.lat,h.lon,c[1],c[2])>+f.rad)continue;const v=venue(m);if(m.v&&+f.rad&&hav(h.lat,h.lon,v.lat,v.lon)>+f.rad)continue;
+    if(f.neu&&!isNew(m))continue;if(q&&!(cN(m.h)+' '+cN(m.a)+' '+v.o+' '+v.st+' '+compName(m.k)+' '+(derOf(m)||[''])[0]).toLowerCase().includes(q)&&!ccHit(q,cc))continue;o.push(m)}
+  const s={t:(a,b)=>T0(a)-T0(b)||heat(b)-heat(a),n:(a,b)=>dist(a)-dist(b),h:(a,b)=>heat(b)-heat(a)}[f.sort];return o.sort(s)}
+let LST=[];
+function pace(){const f=(today()-W.a)/(W.b-W.a),tot=S.money+S.led.filter(l=>l.d>=W.a&&l.c!=='budget').reduce((s,l)=>s+l.e,0);return{tot,soll:tot*(1-f),f}}
+function quip(){const{tot,soll}=pace(),x=(S.money-soll)/Math.max(1,tot);return S.money<20?'Pleite. Willkommen auf dem Sofa, da ist die Sicht auch gut.':x<-.25?'Bei dem Tempo schaust du ab Weihnachten nur noch Tabellen an.':x<-.08?'Etwas über dem Soll. Eine Kreisliga um die Ecke hat noch niemandem geschadet.':x>.3?'Das Geld schimmelt auf dem Konto. Hoppen, nicht horten.':x>.1?'Reichlich Luft im Budget. Zeit für etwas Weiteres als das Nachbardorf.':'Genau im Plan. Verdächtig vernünftig.'}
+function vSpiele(){clampP();const p=U.vp,cur=p===perStart(today()),f=U.f;LST=list(p);const all=[];for(let d=Math.max(p,today());d<p+perLen(p);d++)all.push(...dayMatches(d));
+  const ccs=Object.keys(CN).filter(c=>c!=='DE'&&c!=='EU').sort((a,b)=>CN[a].localeCompare(CN[b],'de'));
+  $('#main').innerHTML=`<section class="band"><div class="w"><div class="l"><p class="mut">Saison ${sais(W.y)}, ${WD(p)===5?'Wochenende':'unter der Woche'}</p><h1>${perName(p)}</h1><p class="mut">${cur?quip():`Du bist noch im ${MO[ymd(today())[1]]}. Hier kannst du vorausplanen, die Zeit springt beim Start der Tour mit.`}</p>
+  <div class="fl"><button class="b" data-a="pp" ${cur?'disabled':''}>Zurück</button><button class="b" data-a="pn" ${perNext(p)>=W.b?'disabled':''}>Vorblättern</button><button class="b p" data-a="skip">${perNext(p)>=W.b?'Saison beenden':cur?(WD(p)===5?'Wochenende auslassen':'Woche auslassen'):'Zeit bis hier vorspulen'}</button></div>
+  <label class="sm"><span class="mut">Springen zu</span><select id="jump" style="color:var(--ink)">${jumps()}</select></label></div><div class="map"><canvas id="cv" role="img" aria-label="Karte mit den gefilterten Spielen"></canvas><div class="z"><button data-a="zh">Umkreis</button><button data-a="ze">Europa</button><button data-a="z-" aria-label="Verkleinern">−</button><button data-a="z+" aria-label="Vergrößern">+</button></div></div></div></section>
+  <div class="w cols"><section><div class="fil"><label>Suche<input type="search" id="fq" value="${esc(f.q)}" placeholder="Verein, Ort, Stadion, Liga"></label><label>Umkreis<select id="frad">${[[50,'50 km'],[100,'100 km'],[150,'150 km'],[250,'250 km'],[400,'400 km'],[800,'800 km'],[0,'egal']].map(x=>op(x[0],x[1],f.rad)).join('')}</select></label><label>Land<select id="fcc">${op('','Alle',f.cc)+op('DE','Deutschland',f.cc)+op('A','Ausland',f.cc)+op('EU','Europapokal',f.cc)+ccs.map(c=>op(c,CN[c],f.cc)).join('')}</select></label><label>Sortierung<select id="fsort">${op('t','Anstoß',f.sort)+op('n','Entfernung',f.sort)+op('h','Topspiele',f.sort)}</select></label></div>
+  <div class="chips">${[[1,'1. Liga'],[2,'2.'],[3,'3.'],[4,'4.'],[5,'5.'],[6,'6.'],['p','Pokal']].map(([a,b])=>`<button class="b${String(f.lv)===String(a)?' on':''}" data-a="lv" data-v="${a}" aria-pressed="${String(f.lv)===String(a)}">${b}</button>`).join('')}${[['der','Derbys'],['neu','Neue Grounds'],['star','Merkliste']].map(([a,b])=>`<button class="b${f[a]?' on':''}" data-a="tog" data-v="${a}" aria-pressed="${!!f[a]}">${b}</button>`).join('')}</div>
+  <p class="mut sm" id="cnt" style="margin-top:12px">${plu(LST.length,'Spiel passt','Spiele passen')} zu deinen Filtern, ${nf(all.length)} finden statt.${+f.rad?` <button class="lk" data-a="unf" data-v="${esc('{"rad":0}')}">Umkreis ${f.rad} km aufheben</button>`:''} Der große Preis enthält Fahrt, Bett und Karte für dieses eine Spiel.</p><div id="ls">${lsHtml()}</div></section><aside class="side" id="tour"></aside></div>`;
+  rTour();MP=mkMap($('#cv'),{pts:[],home:S.cfg.home,hit:p=>p.m&&sMatch(p.m)});mapData();MP.o.fit=mapFit()}
+const mapFit=()=>{const r=MP.o.route;return r&&r.length>1?r.map(x=>[x[0],x[1]]):+U.f.rad?fitRad(S.cfg.home,+U.f.rad):EUB};
+function mapData(){const f=U.f;MP.o.rad=+f.rad||0;MP.o.pts=LST.slice(0,3000).slice().reverse().map(m=>{const v=venue(m),d=derOf(m);return{lat:v.lat,lon:v.lon,m,r:d?6:m.cup||m.lv<=2?5:m.lv<=4?4:3.2,col:d?'#ffb3a6':isNew(m)?'#ffffff':'#7fb6ba'}});MP.o.route=PLN&&PLN.ok?PLN.segs.flatMap(s=>[[S.cfg.home.lat,S.cfg.home.lon,1],...s.legs.map(l=>[l.to.lat,l.to.lon,l.home?1:0])]):null;MP.draw()}
+function jumps(){const o=['<option value="">Termin wählen</option>'],n=S.t+60,add=(t,m)=>o.push(`<option value="${esc(mk(m))}">${esc(t)}: ${esc(cN(m.h))} – ${esc(cN(m.a))}, ${fD(m.d)}</option>`);const st=[],fv=[],fi=[];let dr=null;
+  for(let d=today();d<W.b;d++)for(const m of W.day.get(d)||[]){if(T0(m)<n||!visible(m))continue;if(S.stars.length&&isStar(m)&&!m.ph)st.push(m);if(S.cfg.fav!=null&&(m.h===S.cfg.fav||m.a===S.cfg.fav)&&fv.length<4)fv.push(m);if(!dr&&DERBY.has(dk(m.h,m.a))&&derOf(m)[2]&&m.c==='DE'&&derOf(m)[3]===3)dr=m;if(m.rn==='Finale'&&fi.length<3)fi.push(m)}
+  st.slice(0,12).forEach(m=>add('Gemerkt',m));fv.forEach(m=>add('Lieblingsverein',m));if(dr)add('Nächstes großes Derby',dr);fi.forEach(m=>add('Finale '+compName(m.k),m));
+  let d=today();for(let i=0;i<13;i++){const x=ymd(d);const nx=DAY(x[1]===11?x[2]+1:x[2],x[1]===11?1:x[1]+2,1);if(nx>=W.b)break;const y=ymd(nx);o.push(`<option value="d${satFrom(nx)}">Monat: ${MO[y[1]]} ${y[2]}</option>`);d=nx}return o.join('')}
+function why(){const f=U.f,o=[],t=(n,x)=>{const c=list(U.vp,Object.assign({},f,x)).length;if(c)o.push([n,x,c])};if(+f.rad)t(`Umkreis ${f.rad} km aufheben`,{rad:0});if(f.lv)t('Ligafilter aufheben',{lv:0});if(f.cc)t('Alle Länder',{cc:''});if(f.der||f.neu||f.star)t('Derbys, neue Grounds, Merkliste aus',{der:0,neu:0,star:0});if(f.q)t('Suche leeren',{q:''});if(!o.length&&(+f.rad||f.lv||f.der||f.neu||f.star))t('Nur Land und Suche behalten',{rad:0,lv:0,der:0,neu:0,star:0});return o}
+function lsHtml(){const wy=LST.length?[]:why();if(wy.length)return`<div class="st" style="padding-block:26px"><h3>Deine Filter blenden alles aus</h3><p class="mut">Gespielt wird, du siehst es nur nicht:</p><div class="fl">${wy.map(([n,x,c])=>`<button class="b" data-a="unf" data-v="${esc(JSON.stringify(x))}">${n} (${plu(c,'Spiel','Spiele')})</button>`).join('')}</div></div>`;if(!LST.length)return`<div class="st" style="padding-block:26px"><h3>Hier rollt gerade kein Ball</h3><p class="mut">${ymd(today())[1]===6||ymd(today())[1]===5?'Im Sommer spielen vor allem Skandinavien, das Baltikum, Irland und Island. Dazu kommt die Europapokal-Qualifikation.':'Mit diesen Filtern gibt es in diesem Zeitraum nichts.'}</p><div class="fl">${U.vp===perStart(today())?'<button class="b p" data-a="skip">Weiter</button>':''}<button class="b" data-a="wide">Umkreis öffnen</button><button class="b" data-a="near">Nächster Termin mit diesen Filtern</button></div></div>`;
+  let h='',l=0;for(const m of LST.slice(0,U.pg)){if(U.f.sort==='t'?m.d!==l:!l){l=m.d;h+=`<h3 class="dh">${U.f.sort==='t'?fDl(m.d):U.f.sort==='n'?'Nach Entfernung':'Die besten zuerst'}</h3>`}h+=U.f.sort==='t'?row(m):row(m).replace(/<b>([\d:]+)<\/b>/,`<b>${WT[WD(m.d)].slice(0,2)}<br>$1</b>`)}
+  if(LST.length>U.pg)h+=`<p style="padding-block:18px"><button class="b" data-a="more">Weitere zeigen (${nf(LST.length-U.pg)})</button></p>`;return h}
+function reList(){U.pg=40;LST=list(U.vp);$('#ls').innerHTML=lsHtml();$('#cnt').textContent=`${plu(LST.length,'Spiel passt','Spiele passen')} zu deinen Filtern.`;mapData();ls.set(FK,U.f)}
+/* ---------- Tour ---------- */
+let PLN=null;
+const BED={hostel:'Hostel',hotel:'Hotel',auto:'Im Auto'};
+function tourHtml(){const o=S.opt;let h='<div class="st">';
+  if(!S.sel.length){PLN=null;const st=S.stars.length;h+=`<h2>Deine Tour</h2><p class="mut">Tippe bei einem Spiel auf das Plus. Mehrere Spiele werden zu einer Rundreise, mit Übernachtung oder Heimweg dazwischen, je nachdem, was günstiger ist.</p><h3>Vorschläge für ${perName(U.vp)}</h3><div class="st" style="gap:8px">${[['billig','Kleines Geld','Nah und billig'],['viele','Viele Spiele','So viele Grounds wie möglich'],['derby','Derbys','Rivalität geht vor Entfernung'],['fern','Raus aus dem Land','Ground im Ausland']].map(x=>`<button class="b" data-a="sug" data-v="${x[0]}" style="text-align:left">${x[1]}<span class="mut sm" style="display:block;font-weight:400">${x[2]}</span></button>`).join('')}</div>${st?`<p class="mut sm">${plu(st,'Spiel','Spiele')} auf der Merkliste. Über „Springen zu“ kommst du direkt hin.</p>`:''}</div>`;return h}
+  const p=PLN=curPlan();h+=`<div class="fl sp"><h2>Deine Tour</h2><button class="lk" data-a="clear">Leeren</button></div>`;
+  if(!p||!p.ok){h+=`<p class="bad">${esc(p?p.why:'Spiele nicht gefunden')}.</p><p class="mut sm">Nimm ein Spiel heraus, verkleinere den Puffer oder wähle eine schnellere Reiseart.</p>`;S.sel.map(getSel).filter(Boolean).sort((a,b)=>T0(a)-T0(b)).forEach(m=>h+=legGame(m))}
+  else{let i=0;for(const s of p.segs){for(const l of s.legs){const c=l.x,al=Object.values(l.alt),key=esc(l.key);let sel=`<select data-c="mode" data-k="${key}" id="md-${key}" aria-label="Verkehrsmittel">`;
+        if(s.car)sel+=op('auto',`Auto, ${hrs(c.h)}, ${eur(c.eur)}`,'auto')+op('oepnv','Ohne Auto fahren','');else{sel+=al.map(a=>op(a.k,`${ML[a.k]}, ${hrs(a.x.h)}, ${eur(a.x.eur)}`,c.m)).join('');if(S.cfg.car)sel+=op('auto','Mit dem Auto fahren','')}sel+='</select>';
+        if(l.nb.length)h+=night(l.from,l.nb.length,l);const day=Math.floor(l.dep/1440),da=Math.floor(l.arr/1440);
+        h+=`<div class="leg"><b>${hm(l.dep)}</b><div>${WT[WD(day)].slice(0,2)}, ${l.first?'von zu Hause':'ab '+esc(l.from.o)} ${l.home?'nach Hause':'nach '+esc(l.to.o)}<span class="mut sm" style="display:block">an ${da!==day?WT[WD(da)].slice(0,2)+' ':''}${hm(l.arr)}, ${nf(c.km)} km${c.tx?', '+esc(c.tx):''}</span>${sel}${riskT(l)}</div></div>`;
+        if(l.na.length||l.extra)h+=night(l.to,l.na.length+l.extra,l);if(!l.home){h+=legGame(l.m,p.tk[p.ms.indexOf(l.m)]);i++;if(i<p.ms.length){const nx=p.ms[i],k=nx.i+nx.d;h+=`<label class="sm mut" style="display:block;margin-block:6px">Danach<select data-c="gap" data-k="${esc(k)}" id="gp-${esc(k)}">${op('','Automatisch, günstigster Weg',(o.gap||{})[k]||'')+op('stay','Unterwegs bleiben',(o.gap||{})[k])+op('home','Zwischendurch nach Hause',(o.gap||{})[k])}</select></label>`}}}}}
+  h+=`<div class="opt"><label>Reiseart<select data-c="pref" id="o1">${op('sparsam','Sparsam',o.pref)+op('normal','Ausgewogen',o.pref)+op('schnell','Schnell',o.pref)}</select></label><label>Puffer<select data-c="buf" id="o2">${[[25,'25 Min.'],[45,'45 Min.'],[90,'1½ Std.'],[180,'3 Std.']].map(x=>op(x[0],x[1],o.buf)).join('')}</select></label><label>Nacht<select data-c="bed" id="o3">${op('hostel','Hostel',o.bed)+op('hotel','Hotel',o.bed)+(S.cfg.car?op('auto','Im Auto',o.bed):'')}</select></label></div>`;
+  if(p&&p.ok){const br=p.total>S.money,vb=S.cfg.vac&&p.vac>S.vacLeft;h+=`<div class="sum"><span>Fahrt, ${nf(p.km)} km</span><span>${eur(p.travel)}</span>${p.nights?`<span>${plu(p.nights,'Nacht','Nächte')}</span><span>${eur(p.bed)}</span>`:''}<span>Eintritt${p.tk.some(x=>x.so)?' (ausverkauft, Zweitmarkt)':''}</span><span>${eur(p.tix)}</span>${S.cfg.vac?`<span>Urlaubstage</span><span>${String(p.vac).replace('.',',')} von ${String(S.vacLeft).replace('.',',')}</span>`:''}<span class="t">Zusammen</span><span class="t">${eur(p.total)}</span><span class="mut sm">Danach bleiben</span><span class="mut sm">${eur(S.money-p.total)}</span></div>${br?'<p class="bad">So viel hast du nicht mehr.</p>':vb?'<p class="bad">Dafür fehlen dir Urlaubstage.</p>':''}<button class="b p" data-a="go" id="go" ${br||vb?'disabled':''}>Tour starten</button>`}
+  return h+'</div>'}
+const night=(v,n,l)=>`<div class="leg"><b class="mut">${n>1?n+'×':''}</b><div>${l.kind==='auto'?'Im Auto schlafen':BED[l.kind]+' in '+esc(v.o||'der Nähe')}${l.kind==='auto'?'':`<span class="mut sm">, ${eur(l.lc)}</span>`}</div></div>`;
+const legGame=(m,t)=>`<div class="leg g"><b>${hm(m.t)}</b><div><strong>${esc(cN(m.h))} – ${esc(cN(m.a))}</strong><span class="mut sm" style="display:block">${fD(m.d)}, ${esc(venue(m).o)}${t?', Eintritt '+eur(t.p):''}</span></div><button class="ib" data-a="add" data-k="${esc(mk(m))}" aria-label="Aus der Tour nehmen">${IC.x}</button></div>`;
+function riskT(l){if(!S.cfg.risk||l.home)return'';const p=missP(l.x.m,l.x.h,T0(l.m)-l.arr);let o='';if(p>=.02)o+=`<span class="bad sm" style="display:block">${Math.round(p*100)} % Risiko, das Spiel zu verpassen</span>`;const f=frostP(l.m);if(f>=.02)o+=`<span class="bad sm" style="display:block">${Math.round(f*100)} % Risiko, dass der Platz gesperrt wird</span>`;return o}
+function rTour(){const h=tourHtml();const t=$('#tour');if(t)t.innerHTML=h;if(dlgT==='tour'){const y=dlg.scrollTop;$('#dt').innerHTML=h;dlg.scrollTop=y}const b=$('#bar');b.hidden=U.tab!=='spiele';b.innerHTML=S.sel.length?`<span>${plu(S.sel.length,'Spiel','Spiele')}${PLN&&PLN.ok?', '+eur(PLN.total):', geht so nicht'}</span><span>Tour ansehen</span>`:'<span>Noch keine Tour</span><span>Vorschläge</span>'}
+function toggle(m){const i=S.sel.findIndex(s=>s.i===m.i&&s.d===m.d);if(i>=0)S.sel.splice(i,1);else{const ds=S.sel.map(s=>s.d).concat(m.d);if(Math.max(...ds)-Math.min(...ds)>16){toast('Eine Tour dauert höchstens gut zwei Wochen');return}S.sel=S.sel.filter(s=>getSel(s));S.sel.push({i:m.i,d:m.d})}S.opt.legs={};S.opt.mode={};S.opt.gap={};after()}
+function after(){save();if(U.tab==='spiele'){rTour();$('#ls').innerHTML=lsHtml();mapData();if(S.sel.length)MP.fit(mapFit())}else rTour()}
+function setMode(key,v){const s=PLN.segs.find(s=>s.legs.some(l=>l.key===key));S.opt.mode=S.opt.mode||{};S.opt.legs=S.opt.legs||{};if(v==='auto'||v==='oepnv')s.ms.forEach(m=>S.opt.mode[m.i+m.d]=v);else{S.opt.legs[key]=v;s.ms.forEach(m=>S.opt.mode[m.i+m.d]='oepnv')}}
+/* ---------- Fenster ---------- */
+const dlg=$('#dlg');let dlgT='';
+function open(t,h,sub,body){dlgT=t;dlg.innerHTML=`<div class="dh1"><h2 id="dlt">${h}</h2>${sub?`<p class="mut">${sub}</p>`:''}<button class="ib" data-a="close" aria-label="Schließen">${IC.x}</button></div><div class="db" id="dt">${body}</div>`;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+function close(){if(dlg.open)dlg.close()}
+dlg.onclose=()=>{const was=dlgT;dlgT='';if(was==='res'&&S)render()};
+dlg.onclick=e=>{if(e.target===dlg)close()};
+const lgOf=i=>{for(const l in W.T)if(W.T[l].includes(i))return l;return null};
+const curS=l=>{const s=W.S[l];return s.length>1&&s[0].m.every(m=>m.d<today())?s[1]:s[0]};
+const posOf=i=>{const l=lgOf(i);if(!l)return'spielt unterhalb der erfassten Ligen';const t=table(curS(l),today()),k=t.findIndex(x=>x.i===i);return k<0?D.L[l].n:t[0].sp?`${k+1}. in ${D.L[l].n}`:D.L[l].n};
+const form=i=>{const l=lgOf(i);if(!l)return'';const x=table(curS(l),today()).find(x=>x.i===i);return x?x.f.slice().sort((a,b)=>a[0]-b[0]).slice(-5).map(f=>f[1]).join(' '):''};
+function sMatch(m){const v=venue(m),d=derOf(m),h=S.cfg.home,lk=locked(m),pa=known(m),t=ticket(m),M=modes(h,PL(m),m.d,S.cfg),f=frostP(m),V=S.visits.filter(x=>x.g===v.g&&!x.off);
+  const ms=Object.values(M).filter(x=>x.m!=='auto'||S.cfg.car).sort((a,b)=>a.eur-b.eur);const sd=pa?S.visits.find(x=>x.i===m.i):null;
+  open('match',`${esc(cN(m.h))} – ${esc(cN(m.a))}`,`${esc(cn(m))}<br>${fDl(m.d)}, ${hm(m.t)} Uhr`,`${pa?`<div class="res"><strong>${esc(cN(m.h))}</strong><b>${m.s[0]}:${m.s[1]}</b><strong>${esc(cN(m.a))}</strong><p>${m.x?m.x+'. ':''}${nf(t.n)} Zuschauer${sd&&!sd.off?', du warst dabei':''}</p></div>`:''}
+  ${d?`<p><span class="tg d">${esc(d[0])}</span> ${['','Nachbarschaftsduell','Brisantes Derby','Eines der ganz großen Derbys'][d[3]]}</p>`:''}
+  <div class="g2" style="gap:18px"><div class="st" style="gap:4px"><h3>Ground</h3><p>${esc(v.st||'Sportplatz in '+v.o)}</p><p class="mut sm">${esc(v.o)}, ${CN[v.cc]||''}${v.cap?`, ${nf(v.cap)} Plätze`:''}<br>${nf(dist(m))} km von zu Hause<br>${V.length?`Schon ${V.length}-mal besucht`:'Neuer Ground für deine Sammlung'}</p></div><div class="st" style="gap:4px"><h3>Tabelle</h3>${[m.h,m.a].map(i=>`<p class="sm"><button class="lk" data-a="club" data-v="${i}">${esc(cN(i))}</button><br><span class="mut">${esc(posOf(i))}${form(i)?', zuletzt '+form(i):''}</span></p>`).join('')}</div></div>
+  ${pa?'':`<p>Karte etwa <strong>${eur(grob(t.p))}</strong>${t.so?'. Ausverkauft, Karten nur auf dem Zweitmarkt.':''}${f>=.02?` <span class="bad">${Math.round(f*100)} % Risiko einer Platzsperre.</span>`:''}</p><div><h3>Hinfahrt von ${esc(h.n)}</h3>${ms.map(x=>`<div class="li"><span>${ML[x.m]}<span class="mut sm">${x.tx?', '+esc(x.tx):''}</span></span><span class="num r"><strong>${eur(x.eur)}</strong> <span class="mut sm">${hrs(x.h)}</span></span></div>`).join('')||'<p class="mut">Keine Verbindung gefunden.</p>'}</div>${lk?`<p class="bad">Für ${CN[v.cc]} gilt eine Reisewarnung. In den Einstellungen kannst du sie für das Spiel ignorieren.</p>`:`<div class="fl"><button class="b p" data-a="addm" data-k="${esc(mk(m))}">${isSel(m)?'Aus der Tour nehmen':'Zur Tour'}</button><button class="b" data-a="starm" data-k="${esc(mk(m))}">${isStar(m)?'Nicht mehr merken':'Merken'}</button></div>`}`}`)}
+const mini=(m,d)=>`<button class="ms${S.visits.some(v=>v.i===m.i&&!v.off)?' v':''}" data-a="match" data-k="${esc(mk(m))}"><span>${esc(cN(m.h))}</span><b>${known(m)?m.s.join(':')+(m.x?'*':''):d?fS(m.d).replace(/\.\d\d$/,'.'):hm(m.t)}</b><span>${esc(cN(m.a))}</span></button>`;
+function sClub(i){const c=D.C[i],l=lgOf(i),n=[];for(let d=today();d<W.b&&n.length<6;d++)for(const m of W.day.get(d)||[])if(m.h===i&&visible(m)&&T0(m)>S.t)n.push(m);const v=S.visits.filter(x=>(x.h===i||x.a===i)&&!x.off),H=W.hist.flatMap(h=>Object.entries(h.ch).filter(([k,x])=>x===i).map(([k])=>sais(h.y)+' '+(D.L[k]?'Meister '+D.L[k].n:compName(k))));
+  open('club',esc(cN(i)),l?`${esc(D.L[l].n)}, ${esc(posOf(i))}`:'Unterhalb der erfassten Ligen',`<p>${esc(c[3]||'Sportplatz')}, ${esc(c[8])}${c[6]!=='DE'?', '+CN[c[6]]:''}${c[4]?`<br><span class="mut">${nf(c[4])} Plätze</span>`:''}</p><p>${clubSeen(i)?'<span class="good">Ground besucht</span>':'<span class="mut">Ground noch offen</span>'}${v.length?`, ${plu(v.length,'Spiel','Spiele')} dieses Vereins gesehen`:''}</p><div><h3>Nächste Heimspiele</h3>${n.map(m=>`<div class="li"><button class="lk" data-a="match" data-k="${esc(mk(m))}">${esc(cN(m.a))}</button><span class="sm mut">${fD(m.d)}</span></div>`).join('')||'<p class="mut">Diese Saison keine mehr.</p>'}</div>${H.length?`<p class="sm">Titel: ${esc(H.join(', '))}</p>`:''}<div class="fl"><button class="b${S.cfg.fav===i?' on':''}" data-a="fav" data-v="${i}">${S.cfg.fav===i?'Ist dein Lieblingsverein':'Als Lieblingsverein wählen'}</button></div>`)}
+function sResult(r){const nm=r.vis;const h=nm.map(v=>v.off?`<div class="res"><strong>${esc(v.hn)}</strong><b class="mut">–:–</b><strong>${esc(v.an)}</strong><p class="bad">${v.off==='verpasst'?'Zu spät gekommen, Spiel verpasst':'Abgesagt, Platz gesperrt'}</p></div>`:`<div class="res"><strong>${esc(v.hn)}</strong><b>${v.s[0]}:${v.s[1]}</b><strong>${esc(v.an)}</strong><p>${esc(v.kn)}${v.x?', '+esc(v.x):''}<br>${esc((v.st?v.st+', ':'')+v.o)}, ${nf(v.n)} Zuschauer</p><p>${v.nw?'<span class="tg">Neuer Ground</span>':''}${v.nc?`<span class="tg">Neues Land: ${CN[v.cc]}</span>`:''}${v.der?`<span class="tg d">${esc(v.der[0])}</span>`:''}${v.lt?`<span class="tg">Erst ab Minute ${v.lt} dabei</span>`:''}</p></div>`).join('');
+  const ok=nm.filter(v=>!v.off).length;open('res',ok?plu(ok,'Spiel','Spiele')+' gesehen':'Das war wohl nichts',`Zu Hause am ${fDl(Math.floor((r.p.arr)/1440))} um ${hm(r.p.arr)} Uhr`,`${h}${r.ev.length?`<div><h3>Unterwegs</h3>${r.ev.map(e=>`<p class="sm${e.b?' bad':' mut'}" style="margin-top:5px">${WT[WD(Math.floor(e.t/1440))].slice(0,2)} ${hm(e.t)}: ${esc(e.x)}</p>`).join('')}</div>`:''}
+  ${r.ach.length?`<div><h3>Neue Erfolge</h3>${r.ach.map(a=>`<p><strong>${a[1]}</strong> <span class="mut sm">${a[2]}</span></p>`).join('')}</div>`:''}${r.goals.length?`<div><h3>Saisonziel erreicht</h3>${r.goals.map(g=>`<p>${esc(goalTxt(g))}</p>`).join('')}</div>`:''}
+  <div class="sum"><span>Kosten</span><span>${eur(r.cost)}</span><span class="t">Budget</span><span class="t">${eur(S.money)}</span></div><button class="b p" data-a="${r.sum?'ssum':'close'}">${r.sum?'Zum Saisonrückblick':'Weiter'}</button>`)}
+let lastSum=null;
+function sSeason(o){const c=i=>esc(cN(i));open('res',`Saison ${sais(o.y)} ist vorbei`,o.n?`${plu(o.n,'Spiel','Spiele')}, ${plu(o.g,'neuer Ground','neue Grounds')}, ${nf(o.km)} km`:'Null Spiele. Beeindruckend konsequent für jemanden mit einem Hopper-Spiel.',`<div><h3>Titel</h3>${[['Deutscher Meister',o.ch[0]],['DFB-Pokal',o.dfb],['Champions League',o.cl],['Meister 2. Bundesliga',o.ch[1]],['Meister 3. Liga',o.ch[2]]].map(x=>`<div class="li"><span class="mut">${x[0]}</span><strong>${c(x[1])}</strong></div>`).join('')}</div><p>Aufsteiger in die Bundesliga: ${o.up.map(c).join(', ')}.<br>Absteiger: ${o.dn.map(c).join(', ')}.</p>${o.fav?`<p>Dein Verein: Platz ${o.fav.p} in ${esc(D.L[o.fav.l].n)}.</p>`:''}<div><h3>Saisonziele</h3>${o.goals.map(g=>`<div class="li"><span>${esc(g.x)}</span><span class="${g.ok?'good':'mut'}">${g.ok?'geschafft':'verfehlt'}</span></div>`).join('')}</div><p>${o.left>S.cfg.budget*.25?`${eur(o.left)} übrig gelassen. Das nimmst du mit, aber stolz sein musst du darauf nicht.`:`Übertrag: ${eur(o.left)}.`} Neues Budget: ${eur(S.cfg.budget)}.</p><button class="b p" data-a="close">Saison ${sais(o.y+1)} starten</button>`)}
+/* ---------- Ligen ---------- */
+function vLigen(){const g=(t,a)=>`<optgroup label="${t}">${a.map(l=>op(l,D.L[l].n+(D.L[l].c!=='DE'?' ('+CN[l]+')':''),U.lig)).join('')}</optgroup>`,K=Object.keys(D.L),de=n=>K.filter(l=>D.L[l].c==='DE'&&n.includes(D.L[l].l)),cu=Object.keys(W.cups).filter(k=>!/^N-/.test(k));const cl=k=>W.cups[k].n+(/^C-/.test(k)?' ('+CN[k.slice(2)]+')':/^LP/.test(k)?' (Verbandspokal)':'');
+  const l=U.lig,isL=!!D.L[l];let h='';
+  if(isL){const s=curS(l),n=today(),T=table(s,n),[a,b]=ligaDone(l);if(U.rd==null||U.rd>=s.rounds){let r=0;for(const m of s.m)if(m.d<n)r=Math.max(r,m.r);U.rd=r}
+    h=`<div class="fl"><button class="b${U.lt==='tab'?' on':''}" data-a="lt" data-v="tab">Tabelle</button><button class="b${U.lt==='sp'?' on':''}" data-a="lt" data-v="sp">Spieltage</button><button class="b${U.lt==='hi'?' on':''}" data-a="lt" data-v="hi">Titelträger</button><span class="mut">Grounds: <strong style="color:var(--ink)">${a} von ${b}</strong></span><span class="mut">${tSpan(s.m)}</span></div>`;
+    if(U.lt==='tab')h+=`<div class="tw"><table><thead><tr><th></th><th class="x">Verein</th><th>Sp.</th><th class="hm">S</th><th class="hm">U</th><th class="hm">N</th><th class="hm">Tore</th><th>Diff.</th><th>Pkt.</th><th>Ground</th></tr></thead><tbody>${T.map((x,i)=>`<tr${x.i===S.cfg.fav?' class="fav"':''}><td>${i+1}</td><td class="x"><button class="lk" data-a="club" data-v="${x.i}">${esc(cN(x.i))}</button></td><td>${x.sp}</td><td class="hm">${x.w}</td><td class="hm">${x.u}</td><td class="hm">${x.v}</td><td class="hm nw">${x.g}:${x.k}</td><td>${x.g-x.k>0?'+':''}${x.g-x.k}</td><td><strong>${x.p}</strong></td><td>${clubSeen(x.i)?'<span class="good">ja</span>':'<span class="mut">offen</span>'}</td></tr>`).join('')}</tbody></table></div>`;
+    else if(U.lt==='sp'){const ms=s.m.filter(m=>m.r===U.rd&&(m.d<W.a||visible(m)||known(m))).sort((p,q)=>T0(p)-T0(q));let d=0;h+=`<div class="fl"><button class="b" data-a="rd" data-v="-1" ${U.rd?'':'disabled'}>Zurück</button><strong>${U.rd+1}. Spieltag</strong><button class="b" data-a="rd" data-v="1" ${U.rd<s.rounds-1?'':'disabled'}>Weiter</button></div><div>${ms.map(m=>(m.d!==d?(d=m.d,`<h3 class="dh">${fDl(m.d)}</h3>`):'')+mini(m)).join('')}</div>`}
+    else h+=W.hist.length?W.hist.slice().reverse().map(x=>`<div class="li"><strong>${esc(cN(x.ch[l]))}</strong><span class="mut">${CAL[l]&&CAL[l][5]?x.y:sais(x.y)}</span></div>`).join(''):'<p class="mut">Noch keine Saison abgeschlossen.</p>'}
+  else{const c=W.cups[l];if(!c){U.lig='D1';return vLigen()}const n=today();if(c.lp){const T=table(c.lp,n);h+=n<c.lp.rev?'<p class="mut">Die Ligaphase wird Ende August ausgelost.</p>':`<h2>Ligaphase</h2><div class="tw"><table><thead><tr><th></th><th class="x">Verein</th><th>Sp.</th><th class="hm">Tore</th><th>Diff.</th><th>Pkt.</th></tr></thead><tbody>${T.map((x,i)=>`<tr><td>${i+1}</td><td class="x"><button class="lk" data-a="club" data-v="${x.i}">${esc(cN(x.i))}</button></td><td>${x.sp}</td><td class="hm">${x.g}:${x.k}</td><td>${x.g-x.k}</td><td><strong>${x.p}</strong></td></tr>`).join('')}</tbody></table></div>`}
+    const R=[];for(const m of c.all){if(n<m.rev)continue;let r=R.find(r=>r.n===m.rn);if(!r)R.push(r={n:m.rn,m:[],d:m.d});r.m.push(m);r.d=Math.min(r.d,m.d)}R.sort((a,b)=>b.d-a.d);h+=R.map(r=>`<div><h3 class="dh">${esc(r.n)}, ab ${fD(r.d)}</h3>${r.m.sort((a,b)=>T0(a)-T0(b)).map(m=>mini(m,1)).join('')}</div>`).join('')||'<p class="mut">Noch nicht ausgelost.</p>'}
+  $('#main').innerHTML=`<div class="w pg"><div class="fl sp"><h1 style="font-size:36px">${esc(isL?D.L[l].n:W.cups[l].n)}</h1><label style="flex:0 1 340px"><span class="sm mut">Wettbewerb</span><select id="lig">${g('Deutschland, 1. bis 3. Liga',de([1,2,3]))}${g('Regionalliga',de([4]))}${g('5. Liga',de([5]))}${g('6. Liga',de([6]))}${g('Ausland',K.filter(l=>D.L[l].c!=='DE').sort((a,b)=>CN[a].localeCompare(CN[b],'de')))}<optgroup label="Pokale">${cu.map(k=>op(k,cl(k),U.lig)).join('')}</optgroup></select></label></div>${h}</div>`}
+/* ---------- Derbys ---------- */
+function vDerbys(){const nx=new Map();for(let d=today();d<W.b;d++)for(const m of W.day.get(d)||[]){const x=DERBY.get(dk(m.h,m.a));if(x&&!nx.has(x)&&visible(m)&&T0(m)>S.t)nx.set(x,m)}const se=new Map();for(const v of S.visits)if(v.der&&!v.off)se.set(v.der[0],(se.get(v.der[0])||0)+1);
+  const q=U.dq.toLowerCase(),L=D.DB.filter(x=>{const de=D.C[x[1]][6]==='DE';if(U.df==='de'&&!de||U.df==='aus'&&de||U.df==='ges'&&!se.has(x[0])||U.df==='ter'&&!nx.has(x))return false;return!q||(x[0]+cN(x[1])+cN(x[2])).toLowerCase().includes(q)}).sort((a,b)=>b[3]-a[3]||(nx.get(a)?nx.get(a).d:1e9)-(nx.get(b)?nx.get(b).d:1e9));
+  $('#main').innerHTML=`<div class="w pg"><div><h1 style="font-size:36px">${se.size} von ${D.DB.length} Derbys gesehen</h1><p class="mut">Die größten stehen oben. Ein Termin fehlt, wenn die Vereine gerade nicht in derselben Liga spielen.</p></div><div class="fl"><input type="search" id="dq" value="${esc(U.dq)}" placeholder="Derby oder Verein" aria-label="Derby suchen" style="flex:1 1 220px;width:auto">${[['alle','Alle'],['ter','Mit Termin'],['de','Deutschland'],['aus','Ausland'],['ges','Gesehen']].map(x=>`<button class="b s${U.df===x[0]?' on':''}" data-a="df" data-v="${x[0]}">${x[1]}</button>`).join('')}</div><div>${L.slice(0,U.dp).map(x=>{const m=nx.get(x);return`<div class="li"><div><strong>${esc(x[0])}</strong> ${x[3]===3?'<span class="tg d">groß</span>':''}${se.has(x[0])?`<span class="tg">${se.get(x[0])}-mal gesehen</span>`:''}<div class="mut sm">${esc(cN(x[1]))} gegen ${esc(cN(x[2]))}${D.C[x[1]][6]!=='DE'?', '+CN[D.C[x[1]][6]]:''}</div></div>${m?`<button class="lk r" data-a="match" data-k="${esc(mk(m))}">${fS(m.d)}</button>`:'<span class="mut sm">kein Termin</span>'}</div>`}).join('')||'<p class="mut">Nichts gefunden.</p>'}${L.length>U.dp?'<p style="padding-top:18px"><button class="b" data-a="dmore">Weitere zeigen</button></p>':''}</div></div>`}
+/* ---------- Karte ---------- */
+function vKarte(){const s=stats(),vb=new Set(s.v.map(vbOf).filter(Boolean)),ks=Object.keys(CN).filter(c=>c!=='EU').sort((a,b)=>(s.land[b]||0)-(s.land[a]||0)||CN[a].localeCompare(CN[b],'de'));
+  $('#main').innerHTML=`<section class="band"><div class="map" style="height:clamp(380px,62vh,640px)"><canvas id="cv" role="img" aria-label="Karte deiner besuchten Grounds"></canvas><div class="z"><button data-a="zd">Deutschland</button><button data-a="ze">Europa</button><button data-a="z-" aria-label="Verkleinern">−</button><button data-a="z+" aria-label="Vergrößern">+</button></div></div></section><div class="w pg"><h1 style="font-size:36px">${s.g?`${plu(s.g,'Ground','Grounds')} in ${plu(s.cc,'Land','Ländern')}`:'Noch eine leere Karte'}</h1><p class="mut">Koralle: besucht. Helle Punkte: offene Grounds der 1. bis 4. Liga. Punkt antippen für Details.</p><div><h2 style="margin-bottom:10px">Länder, ${s.cc} von ${ks.length}</h2><div class="til">${ks.map(c=>`<div${s.land[c]?' class="on"':''}><span>${CN[c]}</span><span>${s.land[c]||''}</span></div>`).join('')}</div></div><div><h2 style="margin-bottom:10px">Landesverbände, ${vb.size} von 21</h2><div class="til">${Object.entries(D.VB).map(([k,x])=>`<div${vb.has(k)?' class="on"':''}><span>${x[0]}</span></div>`).join('')}</div></div></div>`;
+  const g=new Map();s.v.forEach(v=>{const x=g.get(v.g)||{lat:v.lat,lon:v.lon,col:'#ff6f59',r:6,ring:1,v:v,n:0};x.n++;g.set(v.g,x)});const op=[],sn=seenG(),dn=new Set();for(const l of Object.keys(D.L))if(D.L[l].c==='DE'&&D.L[l].l<=4)for(const i of W.T[l])if(!sn.has(gKey(i))&&!dn.has(gKey(i))){dn.add(gKey(i));op.push({lat:D.C[i][1],lon:D.C[i][2],col:D.L[l].l<=2?'#ffffffcc':'#9cc9cc',r:D.L[l].l<=2?3.6:2.6,v:{h:i}})}
+  MP=mkMap($('#cv'),{pts:op.concat([...g.values()]),home:S.cfg.home,free:1,fit:[[47.3,6],[55,15]],hit:p=>{if(p.v.g)sGround(p.v);else sClub(p.v.h)}})}
+function sGround(v){const L=S.visits.filter(x=>x.g===v.g&&!x.off);open('gr',esc(v.st||'Sportplatz in '+v.o),esc(v.o)+', '+CN[v.cc],L.map(x=>`<div class="li"><span>${esc(x.hn)} – ${esc(x.an)}<br><span class="mut sm">${esc(x.kn)}, ${fDl(x.d)}</span></span><strong>${x.s.join(':')}</strong></div>`).join(''))}
+/* ---------- Logbuch ---------- */
+function vLog(){const s=stats(),ys=stats(S.visits.filter(v=>v.y===W.y)),p=points(),r=rank(p),nxt=RANK[r+1],{tot,soll,f}=pace(),cat={fahrt:'Fahrten',bett:'Übernachtungen',karten:'Eintritt',abo:'Bahn-Abos',pech:'Pannen'},L=S.led.filter(l=>l.d>=W.a&&l.c!=='budget'),V=S.visits.slice().reverse();
+  $('#main').innerHTML=`<div class="w pg"><div class="fl sp"><div><h1 style="font-size:36px">${RANK[r][1]}</h1><p class="mut">${nf(p)} Punkte${nxt?`, noch ${nf(nxt[0]-p)} bis ${nxt[1]}`:''}</p></div><div class="fl"><button class="b p" data-a="neu">Neuer Spielstand</button><button class="b" data-a="saves">Spielstände (${parked().length+1})</button><button class="b" data-a="cfg">Einstellungen</button><button class="b" data-a="inst" id="inst" ${INST||IOSW?'':'hidden'}>Als App installieren</button><claude-share></claude-share></div></div>
+  <div class="big"><div><strong>${nf(s.n)}</strong>Spiele</div><div><strong>${nf(s.g)}</strong>Grounds</div><div><strong>${s.cc}</strong>Länder</div><div><strong>${s.dn}</strong>Derbys</div><div><strong>${nf(s.goals)}</strong>Tore</div><div><strong>${nf(s.km)}</strong>Kilometer</div></div>
+  <div class="g2"><section class="st"><h2>Budget ${sais(W.y)}</h2><div class="bud" role="img" aria-label="${eur(S.money)} von ${eur(tot)} übrig, bei gleichmäßigem Tempo wären es ${eur(soll)}"><i style="width:${Math.max(0,Math.min(100,S.money/tot*100))}%"></i><u style="left:${Math.max(0,Math.min(99,soll/tot*100))}%"></u></div><p>Noch <strong>${eur(S.money)}</strong> von ${eur(tot)}. Bei gleichmäßigem Tempo wären es jetzt ${eur(soll)}, das zeigt der Strich.</p><p class="mut">${quip()}</p><div>${Object.entries(cat).map(([k,n])=>{const e=L.filter(l=>l.c===k).reduce((a,l)=>a+l.e,0);return e?`<div class="li"><span>${n}</span><span class="num">${eur(e)}</span></div>`:''}).join('')}${ys.n?`<div class="li"><span class="mut">Kosten pro Spiel</span><span class="num">${eur(L.reduce((a,l)=>a+l.e,0)/ys.n)}</span></div>`:''}</div></section>
+  <section class="st"><h2>Saisonziele</h2>${S.goals.map(g=>{const n=goalN(g);return`<div><div class="fl sp"><span>${esc(goalTxt(g))}</span><span class="num ${g.ok?'good':'mut'}">${g.ok?'geschafft':n+' / '+g.n}</span></div><div class="pr"><i style="width:${Math.min(100,n/g.n*100)}%"></i></div></div>`}).join('')}</section></div>
+  <section class="st"><h2>Erfolge, ${Object.keys(S.ach).length} von ${ACH.length}</h2><div class="g2" style="gap:0 34px">${ACH.map(a=>[a,S.ach[a[0]]!=null?1:Math.min(.99,a[3](s)||0)]).sort((x,y)=>y[1]-x[1]).map(([a,x])=>`<div class="li"><div><strong${x<1?' class="mut"':''}>${a[1]}</strong><div class="mut sm">${a[2]}</div></div>${x>=1?`<span class="good sm">${fS(S.ach[a[0]])}</span>`:`<span class="mut sm num">${Math.floor(x*100)} %</span>`}</div>`).join('')}</div></section>
+  <section><h2 style="margin-bottom:8px">Besuchte Spiele</h2>${V.slice(0,U.vpg).map(v=>`<div class="li"><div><strong>${esc(v.hn)} – ${esc(v.an)}</strong><div class="mut sm">${fS(v.d)}, ${esc(v.kn)}, ${esc((v.st?v.st+', ':'')+v.o)}${v.off?'':', '+nf(v.n)+' Zuschauer'}</div>${v.der?`<span class="tg d">${esc(v.der[0])}</span>`:''}</div>${v.off?`<span class="bad sm">${esc(v.off)}</span>`:`<strong class="nw" style="font-size:20px">${v.s.join(':')}</strong>`}</div>`).join('')||'<p class="mut">Noch nichts gesehen. Der Spielplan wartet.</p>'}${V.length>U.vpg?'<p style="padding-top:16px"><button class="b" data-a="vmore">Ältere zeigen</button></p>':''}</section>
+  ${S.seas.length?`<section><h2 style="margin-bottom:8px">Vergangene Saisons</h2>${S.seas.slice().reverse().map((x,i)=>`<div class="li"><div><strong>${sais(x.y)}</strong><div class="mut sm">${plu(x.n,'Spiel','Spiele')}, ${x.g} neue Grounds, ${x.goals.filter(g=>g.ok).length} von ${x.goals.length} Zielen, Meister ${esc(cN(x.ch[0]))}</div></div><button class="lk" data-a="seas" data-v="${S.seas.length-1-i}">Rückblick</button></div>`).join('')}</section>`:''}</div>`}
+function sSaves(){const L=[...(S?[[S.sid||'save',S,1]]:[]),...parked().map(([k,x])=>{try{return[k,JSON.parse(x.json),0]}catch(e){return null}}).filter(Boolean)];
+  open('saves','Spielstände','Jeder Stand hat seine eigene Fußballwelt',`<button class="b p" data-a="neu">Neuer Spielstand</button><div>${L.map(([k,o,a])=>{const n=o.visits.filter(v=>!v.off).length;return`<div class="li"><div><strong>${esc(o.cfg.home.n)}, ${eur(o.cfg.budget)}</strong>${a?' <span class="tg">läuft gerade</span>':''}<div class="mut sm">${fDl(Math.floor(o.t/1440))}, ${plu(n,'Spiel','Spiele')}, noch ${eur(o.money)}</div></div><div class="fl">${a?'':`<button class="b s" data-a="load" data-v="${esc(k)}">Laden</button>`}<button class="b s" data-a="del" data-v="${esc(k)}">Löschen</button></div></div>`}).join('')}</div>
+  <details><summary>Auf ein anderes Gerät übertragen</summary><div class="st" style="margin-top:10px"><button class="b" data-a="copy">Laufenden Spielstand kopieren</button><textarea id="sv-out" class="ta" rows="3" readonly hidden aria-label="Spielstand als Text"></textarea><label class="sm">Kopierten Spielstand einfügen<textarea id="sv-in" class="ta" rows="3"></textarea></label><button class="b" data-a="paste">Übernehmen</button></div></details>`)}
+let INST=null;const IOSW=!window.claude&&/iP(hone|ad|od)/.test(navigator.userAgent)&&!navigator.standalone;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e;const b=$('#inst');if(b)b.hidden=false});
+function sCfg(){const c=S.cfg;open('cfg','Einstellungen','Budget und Abos gelten ab der nächsten Saison',`<form id="cf" class="st" onsubmit="return false"><label><span class="lab">Jahresbudget in Euro</span><input type="number" id="c-bud" min="${BMIN}" max="${BMAX}" step="1" value="${c.budget}"></label><div class="ac"><label class="lab" for="c-home">Heimatort</label><input type="text" id="c-home" autocomplete="off" value="${esc(c.home.n)}"><ul id="c-home-l"></ul></div><label class="ck"><input type="checkbox" id="c-car" ${c.car?'checked':''}><span>Auto vorhanden</span></label><label class="ck"><input type="checkbox" id="c-war" ${c.war?'checked':''}><span>Reisewarnungen ignorieren (Russland, Belarus, Ukraine)</span></label><button class="b p" data-a="csave">Übernehmen</button></form><hr style="width:100%;border:0;border-top:1px solid var(--line)"><button class="b" data-a="saves">Spielstände verwalten</button><details><summary>Woher kommen die Daten?</summary><p class="sm mut" style="margin-top:8px">Vereine und Ligen nach Wikipedia, Saison 2026/27. Ein Teil der unteren Ligen und der Aufstiegskandidaten ist aus dem Gedächtnis ergänzt. Ansetzungen, Ergebnisse, Preise und Fahrzeiten sind erfunden, die Rahmentermine orientieren sich an den echten. Alle Uhrzeiten ohne Zeitverschiebung. Ortsdaten: GeoNames, Karten: Natural Earth.</p></details>`);acBind('c-home',places,x=>TMP.home=x);TMP.home=null}
+const TMP={};
+/* ---------- Auswahlfelder ---------- */
+const nrm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
+let PLX=null;function places(q){if(!PLX){PLX=[];D.PL.forEach((s,k)=>s.split(';').forEach(x=>{const[a,b,c]=x.split('|');PLX.push({n:a,q:nrm(a),lat:b/100,lon:c/100,k})}))}
+  return PLX.filter(x=>x.q.includes(q)).sort((a,b)=>(b.q===q)-(a.q===q)||b.q.startsWith(q)-a.q.startsWith(q)||a.n.length-b.n.length).slice(0,8).map(x=>({t:x.n,s:D.PK[x.k],v:{n:x.n,lat:x.lat,lon:x.lon,cc:['AUT','SUI','LUX','SUI'][x.k-16]||'DE'}}))}
+let CLX=null;function clubsQ(q){CLX=CLX||D.C.map((c,i)=>({i,q:nrm(c[0]),s:c[5]}));return CLX.filter(x=>x.q.includes(q)&&!isII(x.i)).sort((a,b)=>(b.q===q)-(a.q===q)||b.s-a.s).slice(0,8).map(x=>({t:cN(x.i),s:D.C[x.i][8]+(cCC(x.i)!=='DE'?', '+CN[cCC(x.i)]:''),v:{n:cN(x.i),i:x.i}}))}
+function acBind(id,src,cb){const e=$('#'+id),u=$('#'+id+'-l');let L=[],k=0;const show=()=>{u.innerHTML=L.map((x,i)=>`<li><button type="button" class="${i===k?'on':''}" data-i="${i}">${esc(x.t)} <span class="mut sm">${esc(x.s)}</span></button></li>`).join('')},pick=i=>{const x=L[i];if(!x)return;e.value=x.t;L=[];show();cb(x.v)};
+  e.oninput=()=>{cb(null);const q=nrm(e.value.trim());L=q.length>1?src(q):[];k=0;show()};e.onkeydown=ev=>{if(!L.length)return;if(ev.key==='ArrowDown'){k=(k+1)%L.length;show();ev.preventDefault()}else if(ev.key==='ArrowUp'){k=(k+L.length-1)%L.length;show();ev.preventDefault()}else if(ev.key==='Enter'){pick(k);ev.preventDefault()}else if(ev.key==='Escape'){L=[];show();ev.stopPropagation()}};
+  u.onpointerdown=ev=>ev.preventDefault();u.onclick=ev=>{const b=ev.target.closest('button');if(b)pick(+b.dataset.i)};e.onblur=()=>setTimeout(()=>{if(L.length){const q=nrm(e.value.trim()),j=L.findIndex(x=>nrm(x.t)===q);if(j>=0)pick(j);else{L=[];show()}}},150)}
+/* ---------- Start ---------- */
+let DR=null;
+function vStart(){DR=Object.assign({name:'',home:null,budget:1500,vac:0,vacN:15,risk:1,car:1,dt:0,bc:0,fav:null},ls.get(DK));const d=DR;$('#top').hidden=true;$('#nav').hidden=true;$('#bar').hidden=true;
+  $('#main').innerHTML=`<div class="set"><div class="w"><div><h1>Ein Jahr, ein Budget, 2.133 Vereine</h1><p style="margin-top:14px;font-size:18px;max-width:34em">Stell dir Wochenende für Wochenende Touren zusammen: von der Bundesliga bis in die 6. Liga und in alle ersten Ligen Europas. Fahrt, Flug, Bett und Eintritt gehen vom Budget ab. Die Ergebnisse gibt es erst, wenn du da warst.</p><div class="map"><canvas id="cv" role="img" aria-label="Karte aller Vereine"></canvas></div></div>
+  <form id="sf"><div class="fl sp"><h2>Neuer Spielstand</h2>${S?'<button type="button" class="b" data-a="back">Abbrechen</button>':parked().length?'<button type="button" class="b" data-a="saves">Spielstand laden</button>':''}</div><div class="ac"><label class="lab" for="s-home">Heimatort</label><input type="text" id="s-home" autocomplete="off" placeholder="Ort in Deutschland, Österreich oder der Schweiz" value="${esc(d.home?d.home.n:'')}"><ul id="s-home-l"></ul></div>
+  <div><label class="lab" for="s-bud">Budget pro Saison in Euro</label><input type="number" id="s-bud" min="${BMIN}" max="${BMAX}" step="1" value="${d.budget}"><div class="bp">${BP.map(([x,n])=>`<button type="button" class="b" data-a="bud" data-v="${x}">${eur(x)}<span class="mut sm">${n}</span></button>`).join('')}</div><p class="mut sm" style="margin-top:6px">Oder frei von 100 bis 50.000 €. Saisonziele und Vorschläge passen sich an.</p></div>
+  <div class="ac"><label class="lab" for="s-fav">Lieblingsverein (freiwillig)</label><input type="text" id="s-fav" autocomplete="off" value="${esc(d.fav!=null?cN(d.fav):'')}"><ul id="s-fav-l"></ul></div>
+  <fieldset style="border:0;padding:0;margin:0" class="st"><legend class="lab">Unterwegs mit</legend><label class="ck"><input type="checkbox" id="s-car" ${d.car?'checked':''}><span>Eigenes Auto<br><span class="mut sm">13 Cent pro Kilometer, dazu Maut und Fähren</span></span></label><label><span>Deutschlandticket</span><select id="s-dt">${op(0,'Nein',d.dt)+op(2,'Habe ich sowieso, kostet hier nichts',d.dt)+op(1,'Ja, 63 € im Monat aus dem Budget',d.dt)}</select></label><label><span>BahnCard 50</span><select id="s-bc">${op(0,'Nein',d.bc)+op(2,'Habe ich sowieso, kostet hier nichts',d.bc)+op(1,'Ja, 244 € im Jahr aus dem Budget',d.bc)}</select></label></fieldset>
+  <fieldset style="border:0;padding:0;margin:0" class="st"><legend class="lab">Wie hart soll es werden?</legend><label class="ck"><input type="checkbox" id="s-risk" ${d.risk?'checked':''}><span>Risiko unterwegs<br><span class="mut sm">Verspätungen, gestrichene Flüge, gefrorene Plätze</span></span></label><label class="ck"><input type="checkbox" id="s-vac" ${d.vac?'checked':''}><span>Urlaubstage zählen<br><span class="mut sm">Wer unter der Woche tagsüber unterwegs ist, braucht frei</span></span></label><label id="s-vnl" ${d.vac?'':'hidden'}><span>Urlaubstage fürs Hoppen pro Jahr</span><input type="number" id="s-vn" min="0" max="60" value="${d.vacN}"></label></fieldset><p class="bad" id="s-err" role="alert"></p><button class="b p" type="submit">Saison 2026/27 starten</button></form></div></div>`;
+  const pt=[];D.C.forEach((c,i)=>{if(c[7]<0)pt.push({lat:c[1],lon:c[2],r:c[5]>70?3.4:c[6]==='DE'&&c[5]<45?1.3:2.1,col:c[5]>70?'#ff6f59':'#e4f2f1'})});MP=mkMap($('#cv'),{pts:pt,home:d.home,fit:d.home?fitRad(d.home,520):[[44,-3],[57,21]]});
+  acBind('s-home',places,x=>{d.home=x;MP.o.home=x;if(x)MP.fit(fitRad(x,300));keep()});acBind('s-fav',clubsQ,x=>{d.fav=x?x.i:null;keep()});
+  const keep=()=>{d.budget=+$('#s-bud').value||0;d.car=$('#s-car').checked?1:0;d.dt=+$('#s-dt').value;d.bc=+$('#s-bc').value;d.risk=$('#s-risk').checked?1:0;d.vac=$('#s-vac').checked?1:0;d.vacN=+$('#s-vn').value||0;$('#s-vnl').hidden=!d.vac;ls.set(DK,d)};$('#sf').onchange=keep;
+  $('#sf').onsubmit=e=>{e.preventDefault();keep();const er=x=>{$('#s-err').textContent=x};if(!d.home&&$('#s-home').value.trim().length>1){const x=places(nrm($('#s-home').value.trim()))[0];if(x)d.home=x.v}if(!d.home){er('Bitte einen Heimatort aus der Liste wählen.');$('#s-home').focus();return}if(!(d.budget>=BMIN&&d.budget<=BMAX)){er('Das Budget muss zwischen 100 und 50.000 € liegen.');$('#s-bud').focus();return}const ab=(d.dt===1?756:0)+(d.bc===1?244:0);if(ab&&d.budget<ab+50){er(`Deine Abos kosten ${eur(ab)} im Jahr. Da bleibt nichts zum Hoppen: Budget rauf oder Abo raus.`);$('#s-bud').focus();return}
+    parkS();estC.clear();PLN=null;newGame({home:d.home,budget:Math.round(d.budget),vac:d.vac,vacN:d.vac?d.vacN:0,risk:d.risk,car:d.car,dt:d.dt?1:0,dtPay:d.dt===1,bc:d.bc?1:0,bcPay:d.bc===1,fav:d.fav,war:0});S.sid=newSid();U.new=0;U.rd=null;ls.del(DK);if(location.hash)history.replaceState(null,'','#spiele');U.vp=0;U.tab='spiele';U.f=F0();U.f.rad=0;U.f.sort='n';save();render();scrollTo(0,0);toast('Im Juli ruht der deutsche Ligafußball. Skandinavien ruft.')}}
+/* ---------- Steuerung ---------- */
+function render(){if(!S||U.new){vStart();return}$('#top').hidden=false;$('#nav').hidden=false;const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))U.tab=h;head();$('#bar').hidden=U.tab!=='spiele';({spiele:vSpiele,ligen:vLigen,derbys:vDerbys,karte:vKarte,logbuch:vLog})[U.tab]()}
+window.addEventListener('hashchange',()=>{if(S&&!U.new){U.rd=null;render();scrollTo(0,0)}});
+function jump(d){U.vp=Math.max(perStart(today()),perStart(d));U.pg=40;render();scrollTo(0,0)}
+const A={
+  pp(){jump(perPrev(U.vp))},pn(){jump(perNext(U.vp))},
+  skip(){const cur=U.vp===perStart(today());let nx=perNext(U.vp),s;if(cur&&nx<W.b&&WD(nx)===2&&!list(nx).length)nx=perNext(nx);if(cur||nx>=W.b)s=goTo(Math.min(nx,W.b)*1440+(nx>=W.b?1:300));else s=goTo(U.vp*1440+300);S.sel=S.sel.filter(x=>{const m=getSel(x);return m&&T0(m)>S.t});U.vp=0;U.pg=40;save();render();scrollTo(0,0);if(s)sSeason(s)},
+  match(b){const m=byKey(b.dataset.k)||Object.values(W.S).flat().flatMap(s=>s.m).find(m=>mk(m)===b.dataset.k);if(m)sMatch(m)},
+  add(b){const m=byKey(b.dataset.k);if(m)toggle(m)},addm(b){const m=byKey(b.dataset.k);toggle(m);close();if(U.tab!=='spiele'){U.vp=perStart(m.d);location.hash='spiele'}else if(perStart(m.d)!==U.vp)jump(m.d)},
+  star(b){const m=byKey(b.dataset.k),i=S.stars.indexOf(m.i);if(i>=0)S.stars.splice(i,1);else S.stars.push(m.i);save();$('#ls')&&($('#ls').innerHTML=lsHtml());$('#jump')&&($('#jump').innerHTML=jumps())},starm(b){A.star(b);sMatch(byKey(b.dataset.k))},
+  club(b){sClub(+b.dataset.v)},fav(b){const i=+b.dataset.v;S.cfg.fav=S.cfg.fav===i?null:i;save();sClub(i)},close,
+  lv(b){const v=b.dataset.v;U.f.lv=String(U.f.lv)===v?0:v;if(+U.f.lv>1&&U.f.cc&&U.f.cc!=='DE')U.f.cc='';chip()},tog(b){U.f[b.dataset.v]=U.f[b.dataset.v]?0:1;chip()},more(){U.pg+=60;$('#ls').innerHTML=lsHtml()},
+  unf(b){Object.assign(U.f,JSON.parse(b.dataset.v));chip()},
+  wide(){U.f=Object.assign(F0(),{rad:0,sort:'n'});ls.set(FK,U.f);render()},near(){for(let p=perNext(U.vp),i=0;p<W.b&&i<110;p=perNext(p),i++)if(list(p).length){jump(p);return}toast('In dieser Saison passt nichts mehr dazu')},
+  zh(){MP.fit(fitRad(S.cfg.home,+U.f.rad||200))},ze(){MP.fit(EUB)},zd(){MP.fit([[47.3,6],[55,15]])},'z+'(){MP.zoom(1.5)},'z-'(){MP.zoom(.66)},
+  clear(){S.sel=[];S.opt.legs={};S.opt.mode={};S.opt.gap={};after()},
+  sug(b){const p=suggest(b.dataset.v,Math.max(today(),U.vp),Math.min(W.b-1,U.vp+perLen(U.vp)-1));if(!p){toast('Dafür gibt es in diesem Zeitraum nichts Bezahlbares');return}S.sel=p.ms.map(m=>({i:m.i,d:m.d}));after()},
+  go(){if(!PLN||!PLN.ok||PLN.total>S.money)return;close();const r=runTour(PLN);lastSum=r.sum;U.vp=0;U.pg=40;save();render();scrollTo(0,0);sResult(r)},
+  ssum(){const s=lastSum;sSeason(s)},seas(b){sSeason(S.seas[+b.dataset.v])},
+  lt(b){U.lt=b.dataset.v;vLigen()},rd(b){U.rd+=+b.dataset.v;vLigen()},df(b){U.df=b.dataset.v;U.dp=40;vDerbys()},dmore(){U.dp+=60;vDerbys()},vmore(){U.vpg+=50;vLog()},
+  cfg:sCfg,csave(){const c=S.cfg,b=+$('#c-bud').value;const ab=(c.dtPay?756:0)+(c.bcPay?244:0);if(!(b>=BMIN&&b<=BMAX)||ab&&b<ab+50){toast(b>=BMIN&&b<=BMAX?`Deine Abos kosten schon ${eur(ab)} im Jahr`:'Das Budget muss zwischen 100 und 50.000 € liegen');return}c.budget=Math.round(b);if(TMP.home)c.home=TMP.home;c.car=$('#c-car').checked?1:0;c.war=$('#c-war').checked?1:0;estC.clear();save();close();render();toast('Übernommen')},
+  neu(){if(parked().length>8){toast('Zehn Spielstände reichen. Lösch erst einen.');sSaves();return}close();U.new=1;vStart();scrollTo(0,0)},back(){U.new=0;render();scrollTo(0,0)},saves:sSaves,
+  load(b){const id=b.dataset.v,old=S;parkS();if(wake(id)){close();render();scrollTo(0,0);toast('Spielstand geladen')}else{S=old;toast('Dieser Spielstand lässt sich nicht laden')}},
+  del(b){if(!b.dataset.s){b.dataset.s=1;b.textContent='Wirklich löschen?';return}const id=b.dataset.v,act=S&&S.sid===id;if(act){S=null;ls.del(SK)}PARK[id]={ts:Date.now(),del:1};keepPark();mark(id);if(act){const p=parked()[0];if(p)wake(p[0]);close();location.hash='';U.tab='spiele';render();scrollTo(0,0);toast('Gelöscht')}else sSaves()},
+  copy(){const t=JSON.stringify(S),e=$('#sv-out');e.value=t;e.hidden=false;e.select();const no=()=>toast('Text markiert, bitte von Hand kopieren');try{navigator.clipboard.writeText(t).then(()=>toast('Spielstand kopiert'),no)}catch(x){no()}},
+  paste(){let o=null;try{o=JSON.parse($('#sv-in').value)}catch(e){}if(!o||o.v!==1||!o.cfg||!o.cfg.home||!o.seed||!Array.isArray(o.visits)){toast('Das ist kein gültiger Spielstand');return}const id=newSid();o.sid=id;PARK[id]={ts:Date.now(),json:JSON.stringify(o)};parkS();if(wake(id)){save();close();render();toast('Spielstand übernommen')}else{delete PARK[id];keepPark();toast('Das ist kein gültiger Spielstand')}},
+  inst(){if(INST){INST.prompt();INST=null;$('#inst').hidden=true}else open('hlp','Als App installieren','iPhone und iPad','<p>Öffne diese Seite in Safari, tippe auf Teilen und dann auf „Zum Home-Bildschirm“.</p>')},bud(b){$('#s-bud').value=b.dataset.v;$('#sf').onchange()}};
+function chip(){ls.set(FK,U.f);const y=scrollY;render();scrollTo(0,y)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&A[b.dataset.a])A[b.dataset.a](b)});
+$('#bar').onclick=()=>{open('tour','Tourplanung','','');$('#dt').innerHTML=tourHtml()};
+document.addEventListener('input',e=>{if(e.target.id==='fq'){U.f.q=e.target.value;clearTimeout(svQ);svQ=setTimeout(reList,220)}if(e.target.id==='dq'){U.dq=e.target.value;U.dp=40;clearTimeout(svQ);svQ=setTimeout(()=>{vDerbys();const x=$('#dq');x.focus();x.setSelectionRange(99,99)},260)}});let svQ;
+document.addEventListener('change',e=>{const t=e.target,c=t.dataset.c,i=t.id;if(i==='frad'||i==='fcc'||i==='fsort'){U.f[{frad:'rad',fcc:'cc',fsort:'sort'}[i]]=i==='frad'?+t.value:t.value;if(i==='fcc'&&t.value&&t.value!=='DE'&&(+U.f.rad||+U.f.lv>1)){U.f.rad=0;if(+U.f.lv>1)U.f.lv=0;ls.set(FK,U.f);render();return}reList();MP.fit(mapFit())}
+  else if(i==='lig'){U.lig=t.value;U.rd=null;vLigen()}else if(i==='jump'&&t.value){if(t.value[0]==='d'&&/^d\d+$/.test(t.value))jump(+t.value.slice(1));else{const m=byKey(t.value);if(m){jump(m.d);sMatch(m)}}}
+  else if(c){if(c==='mode')setMode(t.dataset.k,t.value);else if(c==='gap'){S.opt.gap=S.opt.gap||{};S.opt.gap[t.dataset.k]=t.value}else S.opt[c]=c==='buf'?+t.value:t.value;save();if(c==='pref'||c==='bed'||c==='buf')after();else{rTour();if(U.tab==='spiele'){mapData()}}const x=dlgT==='tour'?$('#dt [id="'+i+'"]'):document.getElementById(i);if(x)x.focus({preventScroll:true})}});
+const sv=ls.get(SK);if(sv&&sv.v===1){try{loadGame(sv);S.sid=S.sid||'save'}catch(e){S=null}}if(!S){const p=parked()[0];if(p)wake(p[0])}render();cloud();
+
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});try{navigator.storage.persist().catch(()=>{})}catch(e){}</script>
+</body>
+</html>
