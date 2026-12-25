@@ -5,8 +5,8 @@ const known=m=>TE(m)<=S.t;
 const cfgOf=()=>S.cfg;
 const eur=n=>Math.round(n).toLocaleString('de-DE')+' €';
 function newGame(c,seed){
-  S={v:1,sw:2026,seed:seed||Math.random().toString(36).slice(2,9),cfg:c,money:c.budget,vacLeft:c.vacN||0,y:2026,sel:[],opt:defOpt(),visits:[],led:[],stars:[],ach:{},goals:[],seas:[],tn:0,ts:Date.now()};
-  initWorld(S.seed,!!c.risk,S.sw);S.t=W.a*1440+480;startSeason(1);return S}
+  S={v:1,sw:2026,fv:2025,seed:seed||Math.random().toString(36).slice(2,9),cfg:c,money:c.budget,vacLeft:c.vacN||0,y:2026,sel:[],opt:defOpt(),visits:[],led:[],stars:[],ach:{},goals:[],seas:[],tn:0,ts:Date.now()};
+  initWorld(S.seed,!!c.risk,S.sw,S.fv);S.t=W.a*1440+480;startSeason(1);return S}
 const defOpt=()=>({pref:'normal',buf:45,bed:c0()});
 const c0=()=>'hostel';
 function book(txt,e,cat,d){S.led.push({d:d==null?today():d,x:txt,e:Math.round(e),c:cat});S.money=Math.round(S.money-e)}
@@ -15,7 +15,7 @@ function startSeason(first){const c=S.cfg;
   else S.led.push({d:today(),x:'Startbudget',e:-c.budget,c:'budget'});
   if(c.bc&&c.bcPay)book('BahnCard 50',244,'abo');if(c.dt&&c.dtPay)book('Deutschlandticket, 12 Monate',756,'abo');
   S.goals=mkGoals();S.y=W.y}
-function loadGame(o){S=o;S.opt=Object.assign(defOpt(),S.opt);if(!S.sw)S.sw=S.y+1;initWorld(S.seed,!!S.cfg.risk,S.sw);let g=0;while(W.y<S.y&&g++<80)endYear();return S}
+function loadGame(o){S=o;S.opt=Object.assign(defOpt(),S.opt);if(!S.sw)S.sw=S.y+1;if(!S.fv)S.fv=S.y;initWorld(S.seed,!!S.cfg.risk,S.sw,S.fv);let g=0;while(W.y<S.y&&g++<80)endYear();return S}
 /* Zeit vorstellen, über den 1. Juli hinweg mit Saisonwechsel */
 function goTo(t){let sum=null;S.t=Math.max(S.t,Math.round(t));while(S.t>=W.b*1440){sum=closeSeason();endYear();startSeason()}return sum}
 function closeSeason(){const vs=S.visits.filter(v=>v.y===W.y),o={y:W.y,n:vs.length,g:vs.filter(v=>v.nw).length,km:Math.round(vs.reduce((s,v)=>s+(v.km||0),0)),left:S.money,goals:S.goals.map(g=>({x:goalTxt(g),ok:!!g.ok})),

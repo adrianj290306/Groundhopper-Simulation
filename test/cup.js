@@ -1,0 +1,6 @@
+// Alle Pokale über mehrere Jahre: vollständig, Finalort aus dem Teilnehmerfeld
+const fs=require('fs');const src=['data','engine','travel','game'].map(f=>fs.readFileSync(__dirname+'/../src/'+f+'.js','utf8')).join('\n');
+new Function(src+`initWorld('cup',true);const O={},n={};let bad=[];for(let y=0;y<8;y++){for(const k in W.cups){const c=W.cups[k];if(k==='REL'||/^N-/.test(k))continue;const f=c.all.filter(m=>m.rn==='Finale');if(f.length!==1||c.win==null){bad.push(k+W.y+' Finale '+f.length);continue}
+ const T=c.lp?c.lp.teams:[...new Set(c.rounds.flat().flatMap(m=>[m.h,m.a]))],v=venue(f[0]);if(!T.includes(f[0].v.c))bad.push(k+W.y+' fremder Ort');if(!v.o||!(crowd(f[0])>0)||v.cap&&crowd(f[0])>v.cap)bad.push(k+W.y+' '+v.o+' '+crowd(f[0])+'/'+v.cap);if(c.lp&&(c.lp.teams.length!==36||new Set(c.lp.teams).size!==36||v.cap<1e4||WD(f[0].d)>6))bad.push(k+W.y+' Feld/Ort');
+ if(Math.max(...c.all.filter(m=>m!==f[0]).map(m=>m.d))>=f[0].d)bad.push(k+W.y+' Reihenfolge');n[k]=(n[k]||0)+1;if(/^(UCL|UEL|UECL|DFB|C-ENG|C-TUR|LPBE)$/.test(k))(O[k]=O[k]||[]).push(v.o+' '+v.cap)}endYear()}
+console.log('Pokale',Object.keys(n).length,'Finals',Object.values(n).reduce((a,b)=>a+b),'Auffällig',bad);for(const k in O)console.log(k,O[k].join(' | '))`)();

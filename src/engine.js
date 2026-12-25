@@ -122,6 +122,9 @@ function koResult(m,r,two,first){                    // setzt Sieger, Verlänger
   if(gh===ga){const eh=r()<.3?1:0,ea=r()<.27?1:0;m.s=[h+eh,a+ea];if(eh!==ea){m.x='n. V.';gh+=eh;ga+=ea}else{let p=3+(r()*3|0),q=r()<.5?p-1:p+1;if(q>p)[p,q]=[p,q];m.x=`${p}:${q} i. E.`;gh=p;ga=q}}
   if(two)m.agg=first.s;m.w=gh>ga?m.h:m.a;return m.w}
 function cupMatch(id,k,L,rd,h,a,d,t,rev,v){const m={i:id,k,c:L.c,lv:L.l,r:rd,h,a,d,t,rev,cup:1};if(v)m.v=v;const q=rng(W.seed,id);m.s=score(q,W.str[h],W.str[a],Math.min(3,L.l),v);return m}
+/* Finalort: Stadion eines ausgelosten Teilnehmers. Nur Plätze mit bekanntem Stadion, im Europapokal ab 10.000 Plätzen und ohne Länder mit Reisewarnung.
+   W.fv: Saison, ab der ausgelost wird. Neutral gewertet wird erst danach, damit bekannte Ergebnisse alter Spielstände gleich bleiben. */
+function finalOrt(k,y,T,min){let P=T.filter(i=>D.C[i][3]&&D.C[i][4]>=Math.max(1,min)&&!(min&&/RUS|UKR|BLR/.test(cCC(i))));if(!P.length)P=T.filter(i=>D.C[i][3]);if(!P.length)P=T;P=P.slice().sort((a,b)=>a-b);return{c:P[hash(W.seed,k,y,'ort')%P.length]}}
 function runCup(o){                                  // o:{k,c,l,n,y,teams,dates,names,times,amateur,final}
   let T=o.teams.slice(),rev=o.rev,rounds=[];const r=rng(W.seed,o.k,o.y);
   for(let ri=0;ri<o.dates.length&&T.length>1;ri++){
@@ -129,7 +132,7 @@ function runCup(o){                                  // o:{k,c,l,n,y,teams,dates
     if(ri===0&&o.pots){const A=shuffle(o.pots[0],r),B=shuffle(o.pots[1],r);A.forEach((x,i)=>pairs.push([B[i],x]))}
     else{const s=shuffle(T,r);for(let i=0;i<s.length;i+=2)pairs.push([s[i],s[i+1]])}
     pairs=pairs.map(([h,a])=>{const lh=lvOf(h),la=lvOf(a);return!fin&&lh<la&&(la>=3||o.home)?[a,h]:[h,a]});
-    pairs.forEach(([h,a],i)=>{const tt=o.time(ri,i,fin,pairs.length);const m=cupMatch(`${o.k}${o.y}-${ri}-${i}`,o.k,{c:o.c,l:o.l},ri,h,a,o.dates[ri]+tt[0],tt[1],rev,fin&&o.final?o.final:0);
+    pairs.forEach(([h,a],i)=>{const tt=o.time(ri,i,fin,pairs.length);const m=cupMatch(`${o.k}${o.y}-${ri}-${i}`,o.k,{c:o.c,l:o.l},ri,h,a,o.dates[ri]+tt[0],tt[1],rev,fin?(o.final||(o.y>W.fv?1:0)):0);if(fin){if(o.y>=W.fv)m.v=finalOrt(o.k,o.y,o.teams,0);else if(!o.final)delete m.v}
       koResult(m,rng(W.seed,m.i,'x'));m.rn=o.names[o.names.length-Math.round(Math.log2(T.length))]||'Runde '+(ri+1);ms.push(m)});
     rev=Math.max(...ms.map(m=>m.d))+1;T=ms.map(m=>m.w);rounds.push(ms)}
   return{k:o.k,c:o.c,n:o.n,y:o.y,rounds,win:T[0],all:rounds.flat(),winRev:rev}}
@@ -157,9 +160,9 @@ function euro(y){
     let S=[];for(let j=0;j<8;j++)S.push(tie(tab[j],po[7-j],j,'Achtelfinale',t('03-09')));rev2=t('03-16')+3;
     let V=[];for(let j=0;j<4;j++)V.push(tie(S[j],S[7-j],j,'Viertelfinale',t('04-13')));rev2=t('04-20')+3;
     let H=[];for(let j=0;j<2;j++)H.push(tie(V[j],V[3-j],j,'Halbfinale',t('04-27')));rev2=t('05-04')+3;
-    const fd={UCL:satFrom(DAY(y+1,5,29)),UEL:tueNear(DAY(y+1,5,26))+1,UECL:tueNear(DAY(y+1,6,2))+1}[k];
+    const fd={UCL:satFrom(DAY(y+1,5,y>=W.fv?30:29)),UEL:tueNear(DAY(y+1,5,26))+1,UECL:tueNear(DAY(y+1,6,2))+1}[k];
     const fv=y===2026?{UCL:'Estadio Metropolitano',UEL:'Deutsche Bank Park',UECL:'Tüpraş Stadyumu'}[k]:null,big=D.C.map((c,i)=>i).filter(i=>D.C[i][4]>=(k==='UCL'?55000:28000)&&D.C[i][4]<100000&&D.C[i][6]!=='RUS'&&D.C[i][6]!=='UKR'&&D.C[i][6]!=='BLR');
-    let vi=fv?D.C.findIndex(c=>c[3]&&c[3].includes(fv)):-1;if(vi<0)vi=big[hash(W.seed,k,y,'v')%big.length];const f=cupMatch(`${k}${y}F`,k,{c:'EU',l:1},'Finale',H[0],H[1],fd,k==='UCL'?1080:1260,rev2,{c:vi});koResult(f,rng(W.seed,k,y,'f'));f.rn='Finale';KO.push(f);
+    let vi=fv?D.C.findIndex(c=>c[3]&&c[3].includes(fv)):-1;if(vi<0)vi=big[hash(W.seed,k,y,'v')%big.length];if(y>=W.fv)vi=finalOrt(k,y,T,1e4).c;const f=cupMatch(`${k}${y}F`,k,{c:'EU',l:1},'Finale',H[0],H[1],fd,k==='UCL'?1080:1260,rev2,{c:vi});koResult(f,rng(W.seed,k,y,'f'));f.rn='Finale';KO.push(f);
     return{k,c:'EU',n,y,lp:{lid:k,y,teams:T,m:ms,rev},all:q.concat(ms,KO),win:f.w,winRev:fd+1}};
   const thu=(i,j)=>[2,j%2?1260:1125],cl=(i,j,n)=>i===n-1?[1,1260]:[j%2,j%9<2?1125:1260];
   out.UCL=phase('UCL','Champions League',Q.cd.concat(qc.P),['09-08','10-13','10-20','11-03','11-24','12-08','01-19','01-26'].map(t),qc.ms,cl);
@@ -194,8 +197,8 @@ function shake(y){const g=q=>(q()+q()+q()-1.5)*2;                    // Streuung
 const calm=i=>{W.str[i]-=(W.tr[i]||0)+(W.fo[i]||0)};                  // zurück auf den Kern
 const drift=i=>(W.tr[i]||0)+(W.fo[i]||0);
 /* sw: ab dieser Saison schwanken die Stärken. Ältere Spielstände behalten so ihre Vergangenheit. */
-function initWorld(seed,risk,sw){
-  W={seed,risk,sw:sw||2026,tr:{},fo:{},y:2026,str:D.C.map(c=>c[5]),T:{},P:{},S:{},hist:[]};TC.clear();
+function initWorld(seed,risk,sw,fv){
+  W={seed,risk,sw:sw||2026,fv:fv||2025,tr:{},fo:{},y:2026,str:D.C.map(c=>c[5]),T:{},P:{},S:{},hist:[]};TC.clear();
   for(const l in D.L){W.T[l]=D.L[l].t.slice();W.P[l]=(D.L[l].pool||[]).slice()}
   if(W.sw<=2026)shake(2026);
   setLevels();for(const l in D.L)if(cyc(l))W.S[l]=[genLeague(l,2026)];

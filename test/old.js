@@ -1,6 +1,7 @@
-// Alter Spielstand (ohne sw): Vergangenheit und laufende Saison müssen identisch bleiben, erst danach schwankt es
-const fs=require('fs'),cp=require('child_process');const F=['data','engine','travel','game'];
-const run=(get,c)=>new Function('L',F.map(get).join('\n')+c);
-const T="S={v:1,seed:'alt1',cfg:{risk:1,budget:1500,home:{lat:51,lon:7}},y:2028,opt:{}};loadGame(S);const h=()=>JSON.stringify([W.hist.map(x=>x.ch),W.S.D1[0].m.map(m=>[m.i,m.d,m.s]),W.S.NOR.map(s=>s.m.map(m=>m.s)),W.T]);const a=h();endYear();L.push(a,h(),S.sw)";
-const A=[],B=[];run(f=>cp.execSync('git show ed85ab9:src/'+f+'.js',{maxBuffer:1e8,cwd:__dirname+'/..'}).toString(),T)(A);run(f=>fs.readFileSync(__dirname+'/../src/'+f+'.js','utf8'),T)(B);
-console.log('laufende Saison gleich',A[0]===B[0],'| nächste Saison anders',A[1]!==B[1],'| sw',B[2]);
+// Alter Spielstand: Vergangenheit und Ergebnisse der laufenden Saison bleiben identisch, nur der Finalort wandert. Aufruf mit Vergleichs-Commit.
+const fs=require('fs'),cp=require('child_process');const F=['data','engine','travel','game'],REF=process.argv[2]||'612302f';
+const run=(get,sw)=>{const L=[];new Function('L',F.map(get).join('\n')+`S={v:1,${sw}seed:'alt1',cfg:{risk:1,budget:1500,home:{lat:51,lon:7}},y:2028,opt:{}};loadGame(S);
+const cups=()=>Object.keys(W.cups).filter(k=>!/^N-/.test(k)).map(k=>[k,W.cups[k].win,W.cups[k].all.map(m=>[m.i,m.s,m.x])]);
+L.push(JSON.stringify([W.hist.map(x=>x.ch),W.T,cups(),Object.values(W.S).map(a=>a.map(s=>s.m.map(m=>[m.i,m.d,m.s])))]),W.cups.DFB.all.map(m=>m.rn==='Finale'&&venue(m).st).filter(Boolean)[0]);endYear();L.push(S.sw,S.fv)`)(L);return L};
+const old=f=>cp.execSync('git show '+REF+':src/'+f+'.js',{maxBuffer:1e8,cwd:__dirname+'/..'}).toString(),neu=f=>fs.readFileSync(__dirname+'/../src/'+f+'.js','utf8');
+for(const sw of['','sw:2026,']){const A=run(old,sw),B=run(neu,sw);console.log(sw||'ohne sw','Ergebnisse gleich',A[0]===B[0],'| DFB-Finale',A[1],'->',B[1],'| sw,fv',B[2],B[3])}

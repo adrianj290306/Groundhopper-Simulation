@@ -68,7 +68,7 @@ const ML={auto:'Auto',bahn:'Bahn',regio:'Regionalzug',bus:'Fernbus',flug:'Flug',
 function lodging(P,d,kind){if(kind==='auto')return 0;const b=hotBase(P.cc),q=P.big?1.18:P.lv>=4?.92:1,w=WD(d),x=(w===6?1.18:w===5?1.1:1)*(.85+h01(P.o,d,'hot')*.45)*(P.der?1.12:1);return b[kind==='hotel'?1:0]*q*x}
 /* Zuschauer und Eintritt */
 const VAL=i=>W.str[i];
-function venue(m){const c=D.C[m.h];if(m.v){if(m.v.c!=null){const x=D.C[m.v.c];return{lat:x[1],lon:x[2],st:x[3],o:x[8],cc:x[6],cap:x[4],g:x[3]+'@'+x[8],lv:1,big:1}}return{lat:m.v.lat,lon:m.v.lon,st:m.v.n,o:m.v.o,cc:m.c==='DE'||m.k==='DFB'?'DE':m.c,cap:m.v.cap,g:m.v.g,lv:1,big:1}}
+function venue(m){const c=D.C[m.h];if(m.v){if(m.v.c!=null){const x=D.C[m.v.c];return{lat:x[1],lon:x[2],st:x[3],o:x[8],cc:x[6],cap:x[4],g:gKey(m.v.c),lv:1,big:x[4]>30000}}return{lat:m.v.lat,lon:m.v.lon,st:m.v.n,o:m.v.o,cc:m.c==='DE'||m.k==='DFB'?'DE':m.c,cap:m.v.cap,g:m.v.g,lv:1,big:1}}
   return{lat:c[1],lon:c[2],st:c[3],o:c[8],cc:c[6],cap:c[4],g:gKey(m.h),lv:lvOf(m.h),big:c[4]>30000}}
 const derOf=m=>DERBY.get(dk(m.h,m.a));
 function crowd(m){const v=venue(m),r=rng(W.seed,m.i,'zu'),dx=derOf(m),b=dx?1+dx[3]*.16:1,lv=m.c==='EU'?1:Math.max(m.lv,m.cup?m.lv:0),s=W.str[m.h],de=D.C[m.h][6]==='DE';let cap=v.cap||[0,20000,12000,6000,2500,1200,700,500][Math.min(7,v.lv)],n;
