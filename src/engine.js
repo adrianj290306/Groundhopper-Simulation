@@ -183,9 +183,21 @@ function table(S,now){const key=S.lid+S.y+'|'+now;if(TC.has(key))return TC.get(k
 const finalOrder=S=>table(S,1e9).map(x=>x.i);
 function nVenue(c){return D.NV[c]}
 /* Welt anlegen */
-function initWorld(seed,risk){
-  W={seed,risk,y:2026,str:D.C.map(c=>c[5]),T:{},P:{},S:{},hist:[]};TC.clear();
+/* Schwankende Teamstärke. W.str = Kern + Phase + Saisonform.
+   Phase (W.tr): goldene Jahre oder Umbruch, klingt über mehrere Jahre ab. Form (W.fo): gilt eine Saison.
+   Dazu je Liga ein Überraschungsteam aus der unteren Hälfte und ein Krisenklub von oben. */
+function shake(y){const g=q=>(q()+q()+q()-1.5)*2;                    // Streuung 1
+  for(const l in W.T){const T=W.T[l],top=T.slice().sort((a,b)=>W.str[b]-W.str[a]),n=T.length,q=rng(W.seed,l,y,'ev');
+    for(const i of T){const r=rng(W.seed,i,y,'ph');W.tr[i]=(W.tr[i]||0)*.72+g(r)*1.7;W.fo[i]=g(r)*1.9}
+    const up=top[(n*.4|0)+(q()*n*.45|0)],dn=top[q()*n*.35|0];if(q()<.75)W.fo[up]+=6+q()*6;if(q()<.65)W.fo[dn]-=5+q()*5;
+    for(const i of T)W.str[i]+=W.tr[i]+W.fo[i]}}
+const calm=i=>{W.str[i]-=(W.tr[i]||0)+(W.fo[i]||0)};                  // zurück auf den Kern
+const drift=i=>(W.tr[i]||0)+(W.fo[i]||0);
+/* sw: ab dieser Saison schwanken die Stärken. Ältere Spielstände behalten so ihre Vergangenheit. */
+function initWorld(seed,risk,sw){
+  W={seed,risk,sw:sw||2026,tr:{},fo:{},y:2026,str:D.C.map(c=>c[5]),T:{},P:{},S:{},hist:[]};TC.clear();
   for(const l in D.L){W.T[l]=D.L[l].t.slice();W.P[l]=(D.L[l].pool||[]).slice()}
+  if(W.sw<=2026)shake(2026);
   setLevels();for(const l in D.L)if(cyc(l))W.S[l]=[genLeague(l,2026)];
   const ord={};for(const c of COEF){const l=c==='DE'?'D1':c;if(D.L[l])ord[c]=W.T[l].slice().sort((a,b)=>W.str[b]-W.str[a]+(h01(seed,a,'e')-h01(seed,b,'e'))*3)}
   W.eu=euroEntries(ord);W.am=null;startYear()}
@@ -284,7 +296,9 @@ function endYear(){
     const must=T[l].filter(i=>isII(i)&&T[l].includes(D.C[i][7])),n=Math.min(od.length-6,Math.max(0,T[l].length+want-size-must.length)),rest=od.filter(i=>!must.includes(i)),dn=must.concat(n?rest.slice(-n):[]);rm(l,dn);
     setLevels();const up=P.map(i=>[i,W.str[i]+r()*10]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).filter(i=>!isII(i)||lvOf(D.C[i][7])<6).slice(0,Math.max(0,size-T[l].length));W.P[l]=P.filter(i=>!up.includes(i)).concat(dn);T[l].push(...up)}
   /* Formkurve: Vereine passen sich langsam ihrer Liga an */
-  for(const l in T){const m=T[l].reduce((s,i)=>s+W.str[i],0)/T[l].length;for(const i of T[l]){const r=rng(W.seed,i,y,'f');W.str[i]+=(r()+r()+r()-1.5)*3+(D.C[i][5]-W.str[i])*.1+(D.L[l].c==='DE'?(m-W.str[i])*.12:0)}}
+  const neu=y+1>=W.sw;if(neu)for(const l in T)T[l].forEach(calm);
+  for(const l in T){const m=T[l].reduce((s,i)=>s+W.str[i],0)/T[l].length;for(const i of T[l]){const r=rng(W.seed,i,y,'f');W.str[i]+=(r()+r()+r()-1.5)*(neu?2:3)+(D.C[i][5]-W.str[i])*.1+(D.L[l].c==='DE'?(m-W.str[i])*.12:0)}}
+  if(neu)shake(y+1);
   W.y++;startYear()}
 /* Name eines Wettbewerbs */
 const compName=k=>D.L[k]?D.L[k].n:k==='REL'?'Relegation':(W.cups[k]||W.cups['C-'+k]||{n:k}).n;

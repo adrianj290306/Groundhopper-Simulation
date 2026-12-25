@@ -5,8 +5,8 @@ const known=m=>TE(m)<=S.t;
 const cfgOf=()=>S.cfg;
 const eur=n=>Math.round(n).toLocaleString('de-DE')+' €';
 function newGame(c,seed){
-  S={v:1,seed:seed||Math.random().toString(36).slice(2,9),cfg:c,money:c.budget,vacLeft:c.vacN||0,y:2026,sel:[],opt:defOpt(),visits:[],led:[],stars:[],ach:{},goals:[],seas:[],tn:0,ts:Date.now()};
-  initWorld(S.seed,!!c.risk);S.t=W.a*1440+480;startSeason(1);return S}
+  S={v:1,sw:2026,seed:seed||Math.random().toString(36).slice(2,9),cfg:c,money:c.budget,vacLeft:c.vacN||0,y:2026,sel:[],opt:defOpt(),visits:[],led:[],stars:[],ach:{},goals:[],seas:[],tn:0,ts:Date.now()};
+  initWorld(S.seed,!!c.risk,S.sw);S.t=W.a*1440+480;startSeason(1);return S}
 const defOpt=()=>({pref:'normal',buf:45,bed:c0()});
 const c0=()=>'hostel';
 function book(txt,e,cat,d){S.led.push({d:d==null?today():d,x:txt,e:Math.round(e),c:cat});S.money=Math.round(S.money-e)}
@@ -15,11 +15,13 @@ function startSeason(first){const c=S.cfg;
   else S.led.push({d:today(),x:'Startbudget',e:-c.budget,c:'budget'});
   if(c.bc&&c.bcPay)book('BahnCard 50',244,'abo');if(c.dt&&c.dtPay)book('Deutschlandticket, 12 Monate',756,'abo');
   S.goals=mkGoals();S.y=W.y}
-function loadGame(o){S=o;S.opt=Object.assign(defOpt(),S.opt);initWorld(S.seed,!!S.cfg.risk);let g=0;while(W.y<S.y&&g++<80)endYear();return S}
+function loadGame(o){S=o;S.opt=Object.assign(defOpt(),S.opt);if(!S.sw)S.sw=S.y+1;initWorld(S.seed,!!S.cfg.risk,S.sw);let g=0;while(W.y<S.y&&g++<80)endYear();return S}
 /* Zeit vorstellen, über den 1. Juli hinweg mit Saisonwechsel */
 function goTo(t){let sum=null;S.t=Math.max(S.t,Math.round(t));while(S.t>=W.b*1440){sum=closeSeason();endYear();startSeason()}return sum}
 function closeSeason(){const vs=S.visits.filter(v=>v.y===W.y),o={y:W.y,n:vs.length,g:vs.filter(v=>v.nw).length,km:Math.round(vs.reduce((s,v)=>s+(v.km||0),0)),left:S.money,goals:S.goals.map(g=>({x:goalTxt(g),ok:!!g.ok})),
     ch:['D1','D2','D3'].map(l=>finalOrder(W.S[l][0])[0]),dfb:W.cups.DFB.win,cl:W.cups.UCL.win,up:W.o.D2.slice(0,2).concat(W.relW1!==W.o.D1[15]?[W.o.D2[2]]:[]),dn:W.o.D1.slice(16).concat(W.relW1!==W.o.D1[15]?[W.o.D1[15]]:[])};
+  /* Bundesliga: Endplatz gegen Erwartung aus der Grundstärke ohne Phase und Form */
+  const fo=finalOrder(W.S.D1[0]),ex=fo.slice().sort((p,q)=>(W.str[q]-drift(q))-(W.str[p]-drift(p))),df=fo.map((i,k)=>[i,ex.indexOf(i)+1,k+1]).sort((p,q)=>(q[1]-q[2])-(p[1]-p[2])),z=df[df.length-1];if(df[0][1]-df[0][2]>3)o.sur=df[0];if(o.sur&&z[2]-z[1]>3)o.flop=z;
   const f=S.cfg.fav;if(f!=null){for(const l in W.T)if(W.T[l].includes(f)){const s=W.S[l][0];o.fav={l,p:table(s,1e9).findIndex(x=>x.i===f)+1}}}
   S.seas.push(o);return o}
 /* sichtbar? Auslosung noch offen, Nachholtermin noch unbekannt, Reisewarnung */
