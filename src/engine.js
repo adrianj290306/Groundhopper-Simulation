@@ -267,7 +267,10 @@ function verb(i){return D.C[i][9]}
 function endYear(){
   const y=W.y,H={y,ch:{},tab:{}};const ord={};
   for(const l in D.L){const S=W.S[l][0],o=finalOrder(S);H.ch[l]=o[0];if(D.L[l].l<=3)H.tab[l]=o;ord[D.L[l].c==='DE'?l:l]=o}
-  for(const k in W.cups)if(!/^N-|REL/.test(k))H.ch[k]=W.cups[k].win;W.hist.push(H);
+  for(const k in W.cups)if(!/^N-|REL/.test(k))H.ch[k]=W.cups[k].win;
+  /* Abschlusstabellen und Pokale zum Nachlesen */
+  const slim=S=>table(S,1e9).map(({f,...x})=>x);H.fin={};for(const l in D.L)H.fin[l]=slim(W.S[l][0]);H.cups={};for(const k in W.cups)if(!/^N-/.test(k)){const c=W.cups[k];H.cups[k]={k,n:c.n,all:c.all,lp:c.lp?slim(c.lp):0}}
+  W.hist.push(H);
   const eo={};for(const c of COEF){const l=c==='DE'?'D1':c;if(ord[l]){const cw=W.cups[c==='DE'?'DFB':'C-'+c],a=ord[l].slice();if(cw&&a.indexOf(cw.win)>5){a.splice(a.indexOf(cw.win),1);a.splice(5,0,cw.win)}eo[c]=a}}
   W.eu=euroEntries(eo);
   /* Landespokalsieger spielen nächste Saison im DFB-Pokal */
