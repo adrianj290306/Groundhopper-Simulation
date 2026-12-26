@@ -1,5 +1,5 @@
 // Alter Spielstand: Vergangenheit und Ergebnisse der laufenden Saison bleiben identisch, nur der Finalort wandert. Aufruf mit Vergleichs-Commit.
-const fs=require('fs'),cp=require('child_process');const F=['data','engine','travel','game'],REF=process.argv[2]||'dd610d2';
+const fs=require('fs'),cp=require('child_process');const F=['data','engine','travel','game'],REF=process.argv[2]||'9388460';
 const DB="D.DB.forEach(x=>{const k=dk(x[1],x[2]);if(!DERBY.has(k))DERBY.set(k,x)});";
 const run=(get,sw)=>{const L=[];new Function('L',F.map(get).join('\n')+DB+`S={v:1,${sw}seed:'alt1',cfg:{risk:1,budget:1500,home:{lat:51,lon:7}},y:2028,opt:{}};loadGame(S);
 const cups=()=>Object.keys(W.cups).filter(k=>!/^N-/.test(k)).map(k=>[k,W.cups[k].win,W.cups[k].all.map(m=>[m.i,m.s,m.x])]);

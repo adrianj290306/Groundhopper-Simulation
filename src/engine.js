@@ -116,8 +116,8 @@ function genLeague(lid,y){
   return{lid,y,teams:T,m:ms,rounds:R.length,first:Math.min(...ms.map(m=>m.d))}}
 const dk=(a,b)=>a<b?a+'-'+b:b+'-'+a;
 const DERBY=new Map();
-/* W.nv: Saison, ab der nachgereichte Derbys (x[4]) und Vereine (D.L[l].neu) mitspielen. Vorher bleiben Spielplan und Aufstiege alter Spielstände unverändert. */
-const derbyIn=(a,b,y)=>{const x=DERBY.get(dk(a,b));return!!x&&(!x[4]||y>=W.nv)};
+/* W.nv: Saison, ab der nachgereichte Derbys (x[4]) und Vereine (D.L[l].neu) mitspielen; W.n2 ebenso für die zweite Lieferung (x[4]===2, neu2). Vorher bleiben Spielplan und Aufstiege alter Spielstände unverändert. */
+const derbyIn=(a,b,y)=>{const x=DERBY.get(dk(a,b));return!!x&&(!x[4]||y>=(x[4]===2?W.n2:W.nv))};
 /* K.-o.-Wettbewerbe */
 function koResult(m,r,two,first){                    // setzt Sieger, Verlängerung, Elfmeter
   let[h,a]=m.s,gh=h,ga=a;if(two){gh+=first.s[1];ga+=first.s[0]}
@@ -199,11 +199,11 @@ function shake(y){const g=q=>(q()+q()+q()-1.5)*2;                    // Streuung
 const calm=i=>{W.str[i]-=(W.tr[i]||0)+(W.fo[i]||0)};                  // zurück auf den Kern
 const drift=i=>(W.tr[i]||0)+(W.fo[i]||0);
 /* sw: ab dieser Saison schwanken die Stärken. Ältere Spielstände behalten so ihre Vergangenheit. */
-function neuDazu(){for(const l in D.L)for(const i of D.L[l].neu||[])W.P[l].push(i)}
-function initWorld(seed,risk,sw,fv,nv){
-  W={seed,risk,sw:sw||2026,fv:fv||2025,nv:nv||2026,tr:{},fo:{},y:2026,str:D.C.map(c=>c[5]),T:{},P:{},S:{},hist:[]};TC.clear();
+function neuDazu(k){for(const l in D.L)for(const i of D.L[l][k]||[])W.P[l].push(i)}
+function initWorld(seed,risk,sw,fv,nv,n2){
+  W={seed,risk,sw:sw||2026,fv:fv||2025,nv:nv||2026,n2:n2||2026,tr:{},fo:{},y:2026,str:D.C.map(c=>c[5]),T:{},P:{},S:{},hist:[]};TC.clear();
   for(const l in D.L){W.T[l]=D.L[l].t.slice();W.P[l]=(D.L[l].pool||[]).slice()}
-  if(W.nv<=2026)neuDazu();
+  if(W.nv<=2026)neuDazu('neu');if(W.n2<=2026)neuDazu('neu2');
   if(W.sw<=2026)shake(2026);
   setLevels();for(const l in D.L)if(cyc(l))W.S[l]=[genLeague(l,2026)];
   const ord={};for(const c of COEF){const l=c==='DE'?'D1':c;if(D.L[l])ord[c]=W.T[l].slice().sort((a,b)=>W.str[b]-W.str[a]+(h01(seed,a,'e')-h01(seed,b,'e'))*3)}
@@ -281,6 +281,7 @@ function endYear(){
   W.d3top=W.o.D3.filter(i=>!isII(i)).slice(0,4);W.am=[];const up2=new Set([W.up2[0],W.up2[1],W.relW2]);
   for(const v in D.VB){const c=W.cups['LP'+v];if(!c)continue;const f=c.rounds[c.rounds.length-1][0],o=[c.win,f.w===f.h?f.a:f.h].filter(i=>!W.d3top.includes(i)&&!up2.has(i));W.am.push(...o.slice(0,/BY|WF|NI/.test(v)?2:1))}
   /* ausländische Ligen */
+  if(y+1===W.n2)neuDazu('neu2');
   for(const l in D.L)if(D.L[l].c!=='DE'&&!cyc(l))W.T[l]=swapPool(l,ord[l],downN(l),y);
   /* deutsche Pyramide */
   const o=W.o,T=W.T,rm=(l,x)=>T[l]=T[l].filter(i=>!x.includes(i));
@@ -302,7 +303,7 @@ function endYear(){
   setLevels();const down5={};for(const l of OL){const ch=VL.filter(o=>D.L[o].p===l),up=[];for(const q of ch){const c=ord[q].filter(i=>okUp(i,5))[0];up.push(c);rm(q,[c])}
     if(ch.length===1){const c=ord[ch[0]].filter(i=>okUp(i,5))[1];up.push(c);rm(ch[0],[c])}
     step(l,down4[l]||[],up,D.L[l].t.length).forEach(i=>{let q=D.C[i][10];if(D.L[q].p!==l)q=ch[0];(down5[q]=down5[q]||[]).push(i)})}
-  if(y+1===W.nv)neuDazu();
+  if(y+1===W.nv)neuDazu('neu');
   setLevels();for(const l of VL){T[l]=T[l].concat(down5[l]||[]);const P=W.P[l],size=16,r=rng(W.seed,l,y),want=Math.min(P.length,2),od=ord[l].filter(i=>T[l].includes(i));
     const must=T[l].filter(i=>isII(i)&&T[l].includes(D.C[i][7])),n=Math.min(od.length-6,Math.max(0,T[l].length+want-size-must.length)),rest=od.filter(i=>!must.includes(i)),dn=must.concat(n?rest.slice(-n):[]);rm(l,dn);
     setLevels();const up=P.map(i=>[i,W.str[i]+r()*10]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).filter(i=>!isII(i)||lvOf(D.C[i][7])<6).slice(0,Math.max(0,size-T[l].length));W.P[l]=P.filter(i=>!up.includes(i)).concat(dn);T[l].push(...up)}
