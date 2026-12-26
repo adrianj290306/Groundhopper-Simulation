@@ -71,12 +71,18 @@ const VAL=i=>W.str[i];
 function venue(m){const c=D.C[m.h];if(m.v){if(m.v.c!=null){const x=D.C[m.v.c];return{lat:x[1],lon:x[2],st:x[3],o:x[8]||x[0],cc:x[6],cap:x[4],g:gKey(m.v.c),lv:1,big:x[4]>30000}}return{lat:m.v.lat,lon:m.v.lon,st:m.v.n,o:m.v.o,cc:m.c==='DE'||m.k==='DFB'?'DE':m.c,cap:m.v.cap,g:m.v.g,lv:1,big:1}}
   return{lat:c[1],lon:c[2],st:c[3],o:c[8]||c[0],cc:c[6],cap:c[4],g:gKey(m.h),lv:lvOf(m.h),big:c[4]>30000}}
 const derOf=m=>DERBY.get(dk(m.h,m.a));
+/* Nachfrage nach Karten im Verhältnis zu den Plätzen. Grundlage ist, wie viele Leute die beiden Vereine sonst ziehen. */
+const zug=i=>{const c=D.C[i],l=lvOf(i),k=c[4]||[0,20000,12000,6000,2500,1200,700,500][Math.min(7,l)];return isII(i)?Math.min(600,k*.1):k*(c[6]==='DE'?[0,1.05,.88,.62,.3,.16,.13,.1][Math.min(7,l)]:Math.min(1.05,Math.max(.1,(W.str[i]-40)/42)))};
+function andrang(m){const v=venue(m),dx=derOf(m),cap=v.cap||[0,20000,12000,6000,2500,1200,700,500][Math.min(7,v.lv)],h=zug(m.h),a=zug(m.a);return(m.rn==='Finale'?(h+a)*1.3:h+a*(m.cup?.5:.35))*(dx?1+dx[3]*.08:1)/cap}
+/* Aufschlag durch Knappheit: ab 1,6 Interessenten je Platz, höchstens das Fünffache */
+const knapp=m=>Math.min(5,Math.max(1,Math.pow(andrang(m)/1.6,.55)));
 function crowd(m){const v=venue(m),r=rng(W.seed,m.i,'zu'),dx=derOf(m),b=dx?1+dx[3]*.16:1,lv=m.c==='EU'?1:Math.max(m.lv,m.cup?m.lv:0),s=W.str[m.h],de=D.C[m.h][6]==='DE';let cap=v.cap||[0,20000,12000,6000,2500,1200,700,500][Math.min(7,v.lv)],n;
   if(isII(m.h))n=(v.lv<=3?900:v.lv===4?380:130)*(.5+r())*b*(dx?1.6:1);
   else if(de&&!m.cup||de&&m.k==='DFB'&&m.lv<=2)n=cap*({1:.965,2:.84,3:cap>14000&&s>54?.72:.55,4:cap>9000&&s>47?.3:.2,5:.16,6:.13}[Math.min(6,v.lv)])*(.85+r()*.3)*b;
   else if(de)n=m.k==='DFB'?cap*(v.lv<=2?.86:.93)*(.9+r()*.2):cap*(m.rn==='Finale'?.55:.2)*(.6+r()*.8)*b;
   else n=cap*Math.min(.98,Math.max(.12,(s-40)/50))*(.8+r()*.35)*b*(m.cup&&m.c!=='EU'?.75:1);
   if(m.rn==='Finale'&&m.c==='EU')n=cap*.99;if(m.k==='DFB'&&m.rn==='Finale')n=cap;if(!v.cap&&v.lv>=4)n=Math.min(n,cap);if(v.lv>=5&&(de||W.y<W.lf[6]))n=Math.min(n,3800+r()*400);
+  if(knapp(m)>1)n=Math.max(n,cap*(.97+h01(m.i,'voll')*.03));
   return Math.max(28,Math.round(Math.min(cap*(cap>3000?.995:1),n)))}
 const TIX={ENG:58,ESP:48,ITA:36,FRA:30,NED:29,BEL:24,POR:24,TUR:20,SUI:32,AUT:26,SCO:34,DEN:22,NOR:27,SWE:23,GRE:22,ISR:22,POL:13,CZE:13,HUN:12,CRO:15,IRL:17,ISL:17,CYP:14,FIN:17,NIR:15,WAL:11,FRO:13,SVN:10,ROU:10,SRB:9,RUS:14,SVK:9,LUX:10,KAZ:7,AZE:5,MLT:8,GIB:5,AND:0,SMR:5,EST:8,LVA:7,LTU:8};
 function ticket(m){const dx=derOf(m),q=h01(m.i,'tx');let p,cc=D.C[m.h][6];
@@ -84,8 +90,8 @@ function ticket(m){const dx=derOf(m),q=h01(m.i,'tx');let p,cc=D.C[m.h][6];
   else if(cc==='DE'){const l=lvOf(m.h);p=[0,29,21,16,13,9,6,5][Math.min(7,l)];if(isII(m.h))p=Math.min(p,8);if(m.k==='DFB')p*=1.25}
   else{p=TIX[cc]==null?8:TIX[cc];if(m.cup)p*=.8;if(lvOf(m.h)>1&&W.y>=W.lf[6])p*=Math.max(.2,Math.min(1,(W.str[m.h]-20)/55))}   // Ausland unterhalb der ersten Liga: kleiner Verein, kleiner Preis
   if(m.rn!=='Finale')p*=.8+.4*h01('px'+m.h,'tk');   // jeder Verein hat sein eigenes Preisniveau
-  if(m.rn==='Finale')p*=m.k==='UCL'?3.4:m.c==='EU'?2.6:2.2;if(dx&&dx[3]>1)p*=1.2;const v=venue(m),n=crowd(m),full=v.cap>9000&&n>=v.cap*.975;let so=full&&q<.62;if(so)p=p*2.1+8;p*=kPreis();
-  return{p:Math.round(p),so,n,full}}
+  if(m.rn==='Finale')p*=m.k==='UCL'?3.4:m.c==='EU'?2.6:2.2;if(dx&&dx[3]>1)p*=1.2;const v=venue(m),n=crowd(m),full=v.cap>9000&&n>=v.cap*.975;const x=knapp(m);let so=x>1.35||(full||x>1)&&q<.62;p=so?p*(1.35+.75*x)+8*Math.min(1,p/15):p*x;p*=kPreis();
+  return{p:Math.round(p),so,n,full,x}}
 /* Reiseplan: Spiele nacheinander, Heimweg zwischendurch oder Übernachten vor Ort */
 const T0=m=>m.d*1440+m.t, TE=m=>T0(m)+(m.cup&&!m.lp?140:115);
 const n3=(a,b)=>{let n=0;for(let d=Math.floor((a-180)/1440)+1;d*1440+180<=b;d++)n++;return n};         // Nächte = 3-Uhr-Marken im Zeitraum
