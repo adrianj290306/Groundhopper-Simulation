@@ -117,7 +117,7 @@ function genLeague(lid,y){
 const dk=(a,b)=>a<b?a+'-'+b:b+'-'+a;
 const DERBY=new Map();
 /* W.nv: Saison, ab der nachgereichte Derbys (x[4]) und Vereine (D.L[l].neu) mitspielen; W.n2 ebenso für die zweite Lieferung (x[4]===2, neu2). Ab Lieferung 3 steht das Startjahr in W.lf[nr], für eine neue Lieferung nur LIEF erhöhen. Vorher bleiben Spielplan und Aufstiege alter Spielstände unverändert. */
-const LIEF=5,lfNeu=(y,o)=>{const f={...o};for(let i=3;i<=LIEF;i++)f[i]=f[i]||y;return f};
+const LIEF=6,lfNeu=(y,o)=>{const f={...o};for(let i=3;i<=LIEF;i++)f[i]=f[i]||y;return f};
 /* Kalenderjahr-Ligen haben die Frühjahrsspiele der laufenden Saison schon im neuen Jahrgang */
 const lfAb=(n,a)=>W.lf[n]+(W.lf[n]>2026&&cyc(D.C[a][6])?1:0);
 const derbyIn=(a,b,y)=>{const x=DERBY.get(dk(a,b));return!!x&&(!x[4]||y>=(x[4]===1?W.nv:x[4]===2?W.n2:lfAb(x[4],a)))};
@@ -132,6 +132,12 @@ function cupMatch(id,k,L,rd,h,a,d,t,rev,v){const m={i:id,k,c:L.c,lv:L.l,r:rd,h,a
 function finalOrt(k,y,T,min){let P=T.filter(i=>D.C[i][3]&&D.C[i][4]>=Math.max(1,min)&&!(min&&/RUS|UKR|BLR/.test(cCC(i))));if(!P.length)P=T.filter(i=>D.C[i][3]);if(!P.length)P=T;P=P.slice().sort((a,b)=>a-b);return{c:P[hash(W.seed,k,y,'ort')%P.length]}}
 function runCup(o){                                  // o:{k,c,l,n,y,teams,dates,names,times,amateur,final}
   let T=o.teams.slice(),rev=o.rev,rounds=[];const r=rng(W.seed,o.k,o.y);
+  /* Qualifikation: q=[Größe des Hauptfelds, gesetzte Vereine, Termine]. Die schwächsten spielen, bis das Hauptfeld steht; teams ist nach Stärke sortiert. */
+  if(o.q){const[K,fix,dq]=o.q,top=T.slice(0,fix),rk=new Map(T.map((x,i)=>[x,i]));let U=T.slice(fix);const goal=K-fix,n=Math.max(1,Math.ceil(Math.log2(U.length/goal)));
+    for(let q=0;U.length>goal;q++){const x=Math.min(U.length>>1,U.length-goal),lo=U.slice(U.length-2*x),s=rng(W.seed,o.k,o.y,'q',q),A=shuffle(lo.slice(0,x),s),B=shuffle(lo.slice(x),s),rd=dq[dq.length-n+q];
+      const ms=A.map((a,i)=>{const b=B[i],tt=o.time(q,i,false,x),m=cupMatch(`${o.k}${o.y}Q${q}-${i}`,o.k,{c:o.c,l:o.l},-1,...(lvOf(a)<lvOf(b)||s()<.6?[b,a]:[a,b]),rd+tt[0],tt[1],rev,0);koResult(m,rng(W.seed,m.i,'x'));m.rn=n>1?q+1+'. Qualifikationsrunde':'Qualifikation';return m});
+      rev=Math.max(...ms.map(m=>m.d))+1;U=U.slice(0,U.length-2*x).concat(ms.map(m=>m.w)).sort((a,b)=>rk.get(a)-rk.get(b));rounds.push(ms)}
+    T=top.concat(U)}
   for(let ri=0;ri<o.dates.length&&T.length>1;ri++){
     const ms=[],fin=T.length===2;let pairs=[];
     if(ri===0&&o.pots){const A=shuffle(o.pots[0],r),B=shuffle(o.pots[1],r);A.forEach((x,i)=>pairs.push([B[i],x]))}
@@ -143,7 +149,7 @@ function runCup(o){                                  // o:{k,c,l,n,y,teams,dates
   return{k:o.k,c:o.c,n:o.n,y:o.y,rounds,win:T[0],all:rounds.flat(),winRev:rev}}
 let LV=[];const lvOf=i=>LV[i]||7;
 function setLevels(){LV=[];for(const l in W.T)for(const i of W.T[l])LV[i]=D.L[l].l}
-const RN=['1. Hauptrunde','2. Hauptrunde','Achtelfinale','Viertelfinale','Halbfinale','Finale'],RN2=['Runde der letzten 32','Achtelfinale','Viertelfinale','Halbfinale','Finale'];
+const RN=['1. Hauptrunde','2. Hauptrunde','Achtelfinale','Viertelfinale','Halbfinale','Finale'],RN2=['Runde der letzten 64','Runde der letzten 32','Achtelfinale','Viertelfinale','Halbfinale','Finale'];
 /* Spieltage im Europapokal */
 function euro(y){
   const Q=W.eu,out={},pub=seasonStart(y)-30,t=s=>tueNear(MD(+s.slice(0,2)>=7?y:y+1,s)),win=['07-07','07-21','08-04','08-18'].map(t);
@@ -237,9 +243,17 @@ function startYear(){
     const r=rng(W.seed,v,y),P=T.map(i=>[i,W.str[i]+r()*16]).sort((a,b)=>b[1]-a[1]).slice(0,T.length>=16?16:8).map(x=>x[0]);if(P.length<8)continue;
     const ds=[tueNear(MD(y,'09-29')),tueNear(MD(y,'11-17')),tueNear(MD(y+1,'03-23')),lastSat(y)+7],n=P.length===16?ds:ds.slice(1);
     W.cups['LP'+v]=runCup({k:'LP'+v,c:'DE',l:4,n:D.VB[v][1]||'Landespokal '+D.VB[v][0],y,teams:P,dates:n,names:RN2,rev:seasonStart(y),home:1,time:(ri,i,fin)=>fin?[0,[750,870,990][hash(v)%3]]:[i%2,i%3?1140:1170]})}
-  /* Nationale Pokale der anderen Länder */
+  /* Nationale Pokale der anderen Länder. Ab Lieferung 6 spielen alle Vereine des Landes mit, die schwächeren über eine Qualifikation. England: 64er-Hauptfeld, erste Liga und die stärksten danach sind gesetzt, der Rest spielt drei Qualifikationsrunden. */
+  const pok=(l,mk,cy)=>{if(cy){if(!(W.oldCups||{})['C-'+l])(W.oldCups=W.oldCups||{})['C-'+l]=mk(y,DAY(y,3,1));W.cups['C-'+l]=W.oldCups['C-'+l];W.oldCups['C-'+l]=W.cups['N-'+l]=mk(y+1,DAY(y+1,2,1))}else W.cups['C-'+l]=mk(y,DAY(y,l==='ENG'?8:10,l==='ENG'?20:5))};
+  const alle=(l,all)=>{const cy=cyc(l),en=l==='ENG',N=all.length;let K=8;while(K*2<=N&&K<(en?64:32))K*=2;
+    const f=en?['09-05','10-10','11-07','01-08','01-29','02-26','04-02','04-23','05-22']:cy?['04-07','04-28','05-19','06-23','08-18','10-31']:['10-27','12-01','01-12','02-09','04-06','05-22'],erste=new Set(W.T[l]);
+    if(en)all=all.filter(i=>erste.has(i)).concat(all.filter(i=>!erste.has(i)));
+    const top=en?Math.min(44,Math.floor((8*K-N)/7)):Math.max(0,N-2*(N-K));
+    pok(l,(Y,rev)=>{const ds=f.map((s,i)=>{const d=MD(cy?Y:(+s.slice(0,2)<7?Y+1:Y),s);return en||i===f.length-1?satFrom(d):tueNear(d)}),h=ds.length-Math.log2(K);
+      return runCup({k:'C-'+l,c:l,l:1,n:D.CUP[l]||'Pokal',y:Y,teams:all,q:N>K?[K,top,ds.slice(0,h)]:0,dates:ds.slice(h),names:RN2,rev,final:nVenue(l),time:(ri,i,fin)=>fin?[0,1080]:en?[i%3?0:1,[900,1050,870,960][i%4]]:[i%3,[1110,1140,1200,1230][i%4]]})},cy)};
   for(const l in D.L){const L=D.L[l];if(L.c==='DE')continue;const all=W.T[l].concat(W.P[l]).filter(i=>!isII(i)).sort((a,b)=>W.str[b]-W.str[a]),n=all.length>=32?32:all.length>=16?16:8,cy=cyc(l);
     /* mehr Bewerber als Plätze: ein Drittel der Plätze geht per Los auch an kleine Vereine */
+    if(y>=W.lf[6]){W.cups['C-'+l]=null;alle(l,all);continue}
     if(y>=W.lf[5]&&all.length>n){const r=rng(W.seed,l,y,'los'),f=Math.ceil(n*2/3),x=all.splice(f).map(i=>[i,r()]).sort((p,q)=>p[1]-q[1]).map(p=>p[0]);all.push(...x.slice(0,n-f).sort((p,q)=>W.str[q]-W.str[p]))}
     const yy=cy?y+1:y,f=cy?['04-28','05-19','06-23','08-18','10-31']:['12-01','01-12','02-09','04-06','05-22'];
     const mk=(Y,rev)=>{let ds=f.map((s,i)=>{const d=MD(cy?Y:(+s.slice(0,2)<7?Y+1:Y),s);return i===4?satFrom(d):l==='ENG'&&i<4?satFrom(d):tueNear(d)});ds=ds.slice(n===32?0:n===16?1:2);return runCup({k:'C-'+l,c:l,l:1,n:D.CUP[l]||'Pokal',y:Y,teams:all.slice(0,n),dates:ds,names:RN2,rev,final:nVenue(l),time:(ri,i,fin)=>fin?[0,1080]:l==='ENG'?[i%3?0:1,[900,1050,870,960][i%4]]:[i%3,[1110,1140,1200,1230][i%4]]})};
