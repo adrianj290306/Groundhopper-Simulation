@@ -72,3 +72,10 @@ dialog{border:0;border-radius:16px;padding:0;width:min(640px,calc(100vw - 24px))
 /* Statistik */
 .bl{display:grid;gap:8px}.bl>div{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}.bl i{display:block;height:14px}.bl i b{display:block;height:100%;min-width:2px;background:var(--ok);border-radius:0 4px 4px 0}.bl strong{font-variant-numeric:tabular-nums;text-align:right;min-width:28px}
 .sb{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;border-bottom:0;max-width:720px}.sb div{display:grid;justify-items:center;gap:3px;font-size:13px}.sb i{display:block;width:100%;max-width:24px;background:var(--ok);border-radius:4px 4px 0 0}.sb span{border-top:1px solid var(--line);width:calc(100% + 4px);text-align:center;color:var(--mut);padding-top:3px}
+/* Schicksalskarten */
+.kts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:420px;margin-inline:auto;width:100%}
+.kt{aspect-ratio:5/6;border-radius:12px;display:grid;place-content:center;justify-items:center;gap:4px;padding:6px;text-align:center;font-size:14px;line-height:1.15;font-weight:700;border:2px solid var(--line);background:var(--pan);color:var(--ink);overflow-wrap:anywhere;hyphens:auto;min-width:0}
+.kt b{font-size:28px;line-height:1}.kt.gu b{color:var(--ok)}.kt.pe b{color:var(--corT)}.kt.gu{border-color:var(--ok)}.kt.pe{border-color:var(--corT)}.kt.zu{opacity:.5;border-color:var(--line)}
+button.kt{cursor:pointer;border:4px solid var(--pet);background:repeating-linear-gradient(45deg,var(--cor) 0 6px,var(--pet) 6px 18px)}
+.kh{background:#ffffff1f;border-radius:8px;padding:8px 12px;font-size:15px}
+@media(prefers-reduced-motion:no-preference){.kt.fl{animation:fl .35s ease-out}@keyframes fl{from{transform:rotateY(90deg)}}button.kt:hover{transform:translateY(-3px)}}

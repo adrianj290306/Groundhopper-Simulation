@@ -100,11 +100,11 @@ function segment(ms,cfg,o,from,car,li){                // home -> Spiele -> home
   for(let i=0;i<=ms.length;i++){
     const last=i===ms.length,m=ms[i],to=last?home:PL(m),dl=last?0:T0(m)-buf,key=last?'z'+ms[i-1].i+ms[i-1].d:m.i+m.d,M=modes(pos,to,last?Math.floor(t/1440):m.d,cfg);let best=null;const alt={},near=hav(pos.lat,pos.lon,to.lat,to.lon)<2.2&&pos!==home&&to!==home;
     const ks=car?['auto']:near?['fuss']:['regio','bahn','bus','flug'];if(near)M.fuss={m:'fuss',h:.45,eur:0,km:2,tx:''};
-    for(const k of ks){let x=M[k];if(!x)continue;let dep,extra=0;if(car&&x.drive>10)extra=Math.floor((x.drive-.01)/10);const X=extra?{...x,h:x.h+extra*9.5}:x;
+    const sDay=last?Math.floor(t/1440):m.d;for(const k of ks){let x=M[k];if(!x||cfg.streik&&(k==='bahn'||k==='regio')&&sDay>=cfg.streik[0]&&sDay<=cfg.streik[1])continue;let dep,extra=0;if(car&&x.drive>10)extra=Math.floor((x.drive-.01)/10);const X=extra?{...x,h:x.h+extra*9.5}:x;
       dep=last?earliest(X,t):latest(X,t,dl);if(dep==null)continue;const arr=dep+X.h*60;
       const nb=pos===home?[]:nightDays(t+90,dep),na=last?[]:nightDays(arr,T0(m)),kind=o.bed==='auto'&&!car?'hostel':o.bed;
       let lc=0;nb.forEach(d=>lc+=lodging(pos,d,kind));na.forEach(d=>lc+=lodging(to,d,kind));for(let e=0;e<extra;e++)lc+=lodging(pos.cc&&pos!==home?pos:to,Math.floor(dep/1440),kind);
-      const vac=cfg.vac&&!last?nb.length+na.length:0,g=x.eur+lc+X.h*w+vac*w*2.2,c={k,x,dep,arr,nb,na,extra,lc,g,kind};alt[k]=c;if(!best||g<best.g)best=c}
+      const vac=cfg.vac&&!last?nb.length+na.length:0,g=x.eur-Math.min(x.eur,cfg.gutm&&cfg.gutm[k]||0)+lc+X.h*w+vac*w*2.2,c={k,x,dep,arr,nb,na,extra,lc,g,kind};alt[k]=c;if(!best||g<best.g)best=c}
     const ch=o.legs&&o.legs[key];if(!car&&ch&&alt[ch])best=alt[ch];
     if(!best){ok=0;why=last?'Kein Weg nach Hause gefunden':from>-1e9&&i===0?`Für ${cN(m.h)} – ${cN(m.a)} ist es schon zu spät`:`${cN(m.h)} – ${cN(m.a)} ist ${i?'nach dem Spiel davor ':''}nicht rechtzeitig zu erreichen`;return{ok,why,key,m}}
     legs.push({key,from:pos,to,home:last,first:i===0,...best,alt,m});cost+=best.x.eur+best.lc;val+=best.g;pos=to;t=last?best.arr:TE(m)+20}
@@ -112,6 +112,7 @@ function segment(ms,cfg,o,from,car,li){                // home -> Spiele -> home
 function planTour(ms,cfg,o,from){                      // o:{pref,buf,bed,car:{idx:bool},gap:{key:'home'|'stay'},legs}
   ms=ms.slice().sort((a,b)=>T0(a)-T0(b));if(!ms.length)return null;const n=ms.length,memo={};
   for(let i=1;i<n;i++)if(T0(ms[i])<TE(ms[i-1]))return{ok:0,why:`${cN(ms[i].h)} – ${cN(ms[i].a)} überschneidet sich mit ${cN(ms[i-1].h)} – ${cN(ms[i-1].a)}`,ms};
+  const kv=kVor(ms,cfg,from);if(kv.why)return{ok:0,why:kv.why,ms};cfg=kv.cfg;from=kv.from;
   /* beste Aufteilung in Abschnitte: dynamische Planung über die Rückkehr nach Hause */
   const seg=(i,j,f)=>{const k=i+'-'+j+'-'+Math.round(f);if(memo[k])return memo[k];const sm=ms.slice(i,j),set=sm.map(m=>o.mode&&o.mode[m.i+m.d]).find(x=>x);let c=null;
     if(cfg.car&&set!=='oepnv')c=segment(sm,cfg,o,f,1);let p=set==='auto'&&cfg.car?null:segment(sm,cfg,o,f,0);
@@ -121,8 +122,8 @@ function planTour(ms,cfg,o,from){                      // o:{pref,buf,bed,car:{i
     for(let j=i+1;j<=n;j++){let bad=0;for(let q=i+1;q<j;q++)if(o.gap&&o.gap[ms[q].i+ms[q].d]==='home')bad=1;if(bad)break;if(j<n&&o.gap&&o.gap[ms[j].i+ms[j].d]==='stay')continue;const s=seg(i,j,f);if(!s||!s.ok){if(s&&(!fail||j>=fail.j))fail={...s,j};continue}if(n>5&&j<n&&T0(ms[j])-TE(ms[j-1])<360&&hav(PL(ms[j]).lat,PL(ms[j]).lon,PL(ms[j-1]).lat,PL(ms[j-1]).lon)<120)continue;go(j,s.arr+30,acc.concat(s),val+s.val)}})(0,from,[],0);
   if(!best)return{ok:0,why:(fail&&fail.why)||'Diese Kombination passt zeitlich nicht',ms};
   const segs=best.segs;let travel=0,bed=0,nights=0,km=0,hrs=0;for(const s of segs)for(const l of s.legs){travel+=l.x.eur;bed+=l.lc;nights+=l.nb.length+l.na.length+l.extra;km+=l.x.km;hrs+=l.x.h}
-  const tk=ms.map(ticket),tix=tk.reduce((s,x)=>s+x.p,0);let vac=0;if(cfg.vac)for(const s of segs)vac+=vacation(s.dep,s.arr);
-  return{ok:1,ms,segs,travel,bed,nights,km,hrs,tk,tix,vac,total:Math.round(travel+bed)+tix,dep:segs[0].dep,arr:segs[segs.length-1].arr}}
+  let vac=0;if(cfg.vac)for(const s of segs)vac+=vacation(s.dep,s.arr);
+  const res={ok:1,ms,segs,travel,bed,nights,km,hrs,vac,home:cfg.home,dep:segs[0].dep,arr:segs[segs.length-1].arr},nein=kNach(res);return nein?{ok:0,why:nein,ms}:res}
 function vacation(a,b){let v=0;for(let d=Math.floor(a/1440);d<=Math.floor(b/1440);d++){const w=WD(d);if(w===0||w===6||isHoliday(d))continue;const o=Math.min(b,d*1440+990)-Math.max(a,d*1440+480);if(o>270)v+=1;else if(o>45)v+=.5}return v}
 /* Verspätungen: Chance je Verkehrsmittel [klein, groß, Ausfall] */
 const DEL={auto:[.22,.05,.004],bahn:[.34,.11,.025],regio:[.3,.09,.03],bus:[.3,.08,.008],flug:[.2,.08,.018],fuss:[0,0,0]};
