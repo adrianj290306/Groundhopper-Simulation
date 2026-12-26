@@ -117,7 +117,7 @@ function genLeague(lid,y){
 const dk=(a,b)=>a<b?a+'-'+b:b+'-'+a;
 const DERBY=new Map();
 /* W.nv: Saison, ab der nachgereichte Derbys (x[4]) und Vereine (D.L[l].neu) mitspielen; W.n2 ebenso für die zweite Lieferung (x[4]===2, neu2). Ab Lieferung 3 steht das Startjahr in W.lf[nr], für eine neue Lieferung nur LIEF erhöhen. Vorher bleiben Spielplan und Aufstiege alter Spielstände unverändert. */
-const LIEF=4,lfNeu=(y,o)=>{const f={...o};for(let i=3;i<=LIEF;i++)f[i]=f[i]||y;return f};
+const LIEF=5,lfNeu=(y,o)=>{const f={...o};for(let i=3;i<=LIEF;i++)f[i]=f[i]||y;return f};
 /* Kalenderjahr-Ligen haben die Frühjahrsspiele der laufenden Saison schon im neuen Jahrgang */
 const lfAb=(n,a)=>W.lf[n]+(W.lf[n]>2026&&cyc(D.C[a][6])?1:0);
 const derbyIn=(a,b,y)=>{const x=DERBY.get(dk(a,b));return!!x&&(!x[4]||y>=(x[4]===1?W.nv:x[4]===2?W.n2:lfAb(x[4],a)))};
@@ -239,6 +239,8 @@ function startYear(){
     W.cups['LP'+v]=runCup({k:'LP'+v,c:'DE',l:4,n:D.VB[v][1]||'Landespokal '+D.VB[v][0],y,teams:P,dates:n,names:RN2,rev:seasonStart(y),home:1,time:(ri,i,fin)=>fin?[0,[750,870,990][hash(v)%3]]:[i%2,i%3?1140:1170]})}
   /* Nationale Pokale der anderen Länder */
   for(const l in D.L){const L=D.L[l];if(L.c==='DE')continue;const all=W.T[l].concat(W.P[l]).filter(i=>!isII(i)).sort((a,b)=>W.str[b]-W.str[a]),n=all.length>=32?32:all.length>=16?16:8,cy=cyc(l);
+    /* mehr Bewerber als Plätze: ein Drittel der Plätze geht per Los auch an kleine Vereine */
+    if(y>=W.lf[5]&&all.length>n){const r=rng(W.seed,l,y,'los'),f=Math.ceil(n*2/3),x=all.splice(f).map(i=>[i,r()]).sort((p,q)=>p[1]-q[1]).map(p=>p[0]);all.push(...x.slice(0,n-f).sort((p,q)=>W.str[q]-W.str[p]))}
     const yy=cy?y+1:y,f=cy?['04-28','05-19','06-23','08-18','10-31']:['12-01','01-12','02-09','04-06','05-22'];
     const mk=(Y,rev)=>{let ds=f.map((s,i)=>{const d=MD(cy?Y:(+s.slice(0,2)<7?Y+1:Y),s);return i===4?satFrom(d):l==='ENG'&&i<4?satFrom(d):tueNear(d)});ds=ds.slice(n===32?0:n===16?1:2);return runCup({k:'C-'+l,c:l,l:1,n:D.CUP[l]||'Pokal',y:Y,teams:all.slice(0,n),dates:ds,names:RN2,rev,final:nVenue(l),time:(ri,i,fin)=>fin?[0,1080]:l==='ENG'?[i%3?0:1,[900,1050,870,960][i%4]]:[i%3,[1110,1140,1200,1230][i%4]]})};
     if(cy&&!W.cy)W.cyc0=1;
