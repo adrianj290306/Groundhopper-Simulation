@@ -117,7 +117,7 @@ function genLeague(lid,y){
 const dk=(a,b)=>a<b?a+'-'+b:b+'-'+a;
 const DERBY=new Map();
 /* W.nv: Saison, ab der nachgereichte Derbys (x[4]) und Vereine (D.L[l].neu) mitspielen; W.n2 ebenso für die zweite Lieferung (x[4]===2, neu2). Ab Lieferung 3 steht das Startjahr in W.lf[nr], für eine neue Lieferung nur LIEF erhöhen. Vorher bleiben Spielplan und Aufstiege alter Spielstände unverändert. */
-const LIEF=3,lfNeu=(y,o)=>{const f={...o};for(let i=3;i<=LIEF;i++)f[i]=f[i]||y;return f};
+const LIEF=4,lfNeu=(y,o)=>{const f={...o};for(let i=3;i<=LIEF;i++)f[i]=f[i]||y;return f};
 /* Kalenderjahr-Ligen haben die Frühjahrsspiele der laufenden Saison schon im neuen Jahrgang */
 const lfAb=(n,a)=>W.lf[n]+(W.lf[n]>2026&&cyc(D.C[a][6])?1:0);
 const derbyIn=(a,b,y)=>{const x=DERBY.get(dk(a,b));return!!x&&(!x[4]||y>=(x[4]===1?W.nv:x[4]===2?W.n2:lfAb(x[4],a)))};
@@ -226,14 +226,14 @@ function startYear(){
   setLevels();
   /* DFB-Pokal und Landespokale */
   const pd=pokalDates(y),d1=W.T.D1,d2=W.T.D2,r0=rng(W.seed,'am',y);
-  if(!W.am){const c=[];const by={};for(const l in W.T)if(D.L[l].c==='DE'&&D.L[l].l>=3&&D.L[l].l<=5)for(const i of W.T[l])if(!isII(i))(by[D.C[i][9]]=by[D.C[i][9]]||[]).push(i);W.d3top=W.T.D3.filter(i=>!isII(i)).sort((a,b)=>W.str[b]-W.str[a]).slice(0,4);
+  if(!W.am){const c=[];const by={};for(const l in W.T)if(D.L[l].c==='DE'&&D.L[l].l>=3&&D.L[l].l<=5)for(const i of W.T[l])if(!isII(i))(by[verb(i,y)]=by[verb(i,y)]||[]).push(i);W.d3top=W.T.D3.filter(i=>!isII(i)).sort((a,b)=>W.str[b]-W.str[a]).slice(0,4);
     for(const v in by){const s=by[v].filter(i=>!W.d3top.includes(i)).map(i=>[i,W.str[i]+r0()*13]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);c.push(...s.slice(0,/BY|WF|NI/.test(v)?2:1))}W.am=c.slice(0,24)}
   {const s=d1.concat(d2).slice().sort((a,b)=>lvOf(a)-lvOf(b)||W.str[b]-W.str[a]),am=[...new Set(W.d3top.concat(W.am))].filter(i=>!s.includes(i));let low=s.slice(32);
    while(am.length+low.length<32){const c=W.T.D3.concat(W.T['R-W']||[]).find(i=>!am.includes(i)&&!isII(i));am.push(c)}
    const B=am.slice(0,32-low.length).concat(low);
    W.cups.DFB=runCup({k:'DFB',c:'DE',l:1,n:'DFB-Pokal',y,teams:s.slice(0,32).concat(B),pots:[s.slice(0,32),B],dates:pd,names:RN,rev:seasonStart(y)-20,home:1,final:{n:'Olympiastadion',o:'Berlin',lat:52.5147,lon:13.2395,cap:74475,g:'Olympiastadion@Berlin'},
      time:(ri,i,fin,n)=>fin?[0,1200]:ri===0?[[-1,1080],[-1,1245],[0,780],[0,930],[0,930],[0,1080],[0,1245],[1,780],[1,930],[1,930],[1,1080],[2,1080],[2,1245]][i%13]:[i%4<2?0:1,i%2?1245:1080]})}
-  for(const v in D.VB){const T=[];for(const l in W.T)if(D.L[l].c==='DE'&&D.L[l].l>=3)for(const i of W.T[l])if(D.C[i][9]===v&&!isII(i))T.push(i);
+  for(const v in D.VB){const T=[];for(const l in W.T)if(D.L[l].c==='DE'&&D.L[l].l>=3)for(const i of W.T[l])if(verb(i,y)===v&&!isII(i))T.push(i);
     const r=rng(W.seed,v,y),P=T.map(i=>[i,W.str[i]+r()*16]).sort((a,b)=>b[1]-a[1]).slice(0,T.length>=16?16:8).map(x=>x[0]);if(P.length<8)continue;
     const ds=[tueNear(MD(y,'09-29')),tueNear(MD(y,'11-17')),tueNear(MD(y+1,'03-23')),lastSat(y)+7],n=P.length===16?ds:ds.slice(1);
     W.cups['LP'+v]=runCup({k:'LP'+v,c:'DE',l:4,n:D.VB[v][1]||'Landespokal '+D.VB[v][0],y,teams:P,dates:n,names:RN2,rev:seasonStart(y),home:1,time:(ri,i,fin)=>fin?[0,[750,870,990][hash(v)%3]]:[i%2,i%3?1140:1170]})}
@@ -270,7 +270,9 @@ function startYear(){
 }
 const risk=()=>W.risk;
 function icy(m){const d=new Date(m.d*864e5),x=d.getUTCMonth(),f=[1,.9,.28,.04,0,0,0,0,0,.03,.3,.8][x];return[0,0,0,.015,.07,.13,.17][m.lv]*f}
-function verb(i){return D.C[i][9]}
+/* Landesverband und Heimatliga in Saison y, mit Berichtigungen ab Lieferung 4 */
+function verb(i,y){return D.VN[i]&&y>=W.lf[4]?D.VN[i][0]:D.C[i][9]}
+function heim(i,y){return D.VN[i]&&y>=W.lf[4]?D.VN[i][1]:D.C[i][10]}
 function endYear(){
   const y=W.y,H={y,ch:{},tab:{}};const ord={};
   for(const l in D.L){const S=W.S[l][0],o=finalOrder(S);H.ch[l]=o[0];if(D.L[l].l<=3)H.tab[l]=o;ord[D.L[l].c==='DE'?l:l]=o}
@@ -294,7 +296,7 @@ function endYear(){
   T.D3.filter(i=>isII(i)&&T.D3.includes(D.C[i][7])).forEach(i=>{});
   const up3=W.up3,ord3=o.D3.filter(i=>T.D3.includes(i));const must=T.D3.filter(i=>isII(i)&&T.D3.includes(D.C[i][7]));
   const need=T.D3.length+up3.length-20,dn3=[...new Set(must.concat(ord3.slice().reverse()))].slice(0,Math.max(0,need));rm('D3',dn3);T.D3.push(...up3);
-  const rl=i=>D.L[D.L[D.C[i][10]].p].p,ol=i=>D.L[D.C[i][10]].p;
+  const hm=i=>heim(i,y+1),rl=i=>D.L[D.L[hm(i)].p].p,ol=i=>D.L[hm(i)].p;
   const lvn=()=>{setLevels()};
   const step=(l,inc,ups,size)=>{                    // Zugänge von oben, Aufsteiger von unten, Rest steigt ab
     T[l]=T[l].concat(inc,ups);const od=ord[l].filter(i=>T[l].includes(i));const must=T[l].filter(i=>isII(i)&&T[l].includes(D.C[i][7]));const n=Math.max(0,T[l].length-size);const dn=[...new Set(must.concat(od.slice().reverse()))].slice(0,Math.max(n,must.length));rm(l,dn);return dn};
@@ -305,7 +307,7 @@ function endYear(){
     step(l,dn3.filter(i=>rl(i)===l),c.map(x=>x[0]),18).forEach(i=>{const q=ol(i);(down4[q]=down4[q]||[]).push(i)})}
   setLevels();const down5={};for(const l of OL){const ch=VL.filter(o=>D.L[o].p===l),up=[];for(const q of ch){const c=ord[q].filter(i=>okUp(i,5))[0];up.push(c);rm(q,[c])}
     if(ch.length===1){const c=ord[ch[0]].filter(i=>okUp(i,5))[1];up.push(c);rm(ch[0],[c])}
-    step(l,down4[l]||[],up,D.L[l].t.length).forEach(i=>{let q=D.C[i][10];if(D.L[q].p!==l)q=ch[0];(down5[q]=down5[q]||[]).push(i)})}
+    step(l,down4[l]||[],up,D.L[l].t.length).forEach(i=>{let q=hm(i);if(D.L[q].p!==l&&y+1<W.lf[4])q=ch[0];(down5[q]=down5[q]||[]).push(i)})}
   if(y+1===W.nv)neuDazu('neu');
   setLevels();for(const l of VL){T[l]=T[l].concat(down5[l]||[]);const P=W.P[l],size=16,r=rng(W.seed,l,y),want=Math.min(P.length,2),od=ord[l].filter(i=>T[l].includes(i));
     const must=T[l].filter(i=>isII(i)&&T[l].includes(D.C[i][7])),n=Math.min(od.length-6,Math.max(0,T[l].length+want-size-must.length)),rest=od.filter(i=>!must.includes(i)),dn=must.concat(n?rest.slice(-n):[]);rm(l,dn);
