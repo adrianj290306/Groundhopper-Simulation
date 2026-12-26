@@ -5,8 +5,8 @@ const known=m=>TE(m)<=S.t;
 const cfgOf=()=>S.cfg;
 const eur=n=>Math.round(n).toLocaleString('de-DE')+' €';
 function newGame(c,seed){
-  S={v:1,sw:2026,fv:2025,seed:seed||Math.random().toString(36).slice(2,9),cfg:c,money:c.budget,vacLeft:c.vacN||0,y:2026,sel:[],opt:defOpt(),visits:[],led:[],stars:[],ach:{},goals:[],seas:[],tn:0,ts:Date.now()};
-  initWorld(S.seed,!!c.risk,S.sw,S.fv);S.t=W.a*1440+480;startSeason(1);return S}
+  S={v:1,sw:2026,fv:2025,nv:2026,seed:seed||Math.random().toString(36).slice(2,9),cfg:c,money:c.budget,vacLeft:c.vacN||0,y:2026,sel:[],opt:defOpt(),visits:[],led:[],stars:[],ach:{},goals:[],seas:[],tn:0,ts:Date.now()};
+  initWorld(S.seed,!!c.risk,S.sw,S.fv,S.nv);S.t=W.a*1440+480;startSeason(1);return S}
 const defOpt=()=>({pref:'normal',buf:45,bed:c0()});
 const c0=()=>'hostel';
 function book(txt,e,cat,d){S.led.push({d:d==null?today():d,x:txt,e:Math.round(e),c:cat});S.money=Math.round(S.money-e)}
@@ -15,7 +15,7 @@ function startSeason(first){const c=S.cfg;
   else S.led.push({d:today(),x:'Startbudget',e:-c.budget,c:'budget'});
   if(c.bc&&c.bcPay)book('BahnCard 50',244,'abo');if(c.dt&&c.dtPay)book('Deutschlandticket, 12 Monate',756,'abo');
   S.goals=mkGoals();S.y=W.y}
-function loadGame(o){S=o;S.opt=Object.assign(defOpt(),S.opt);if(!S.sw)S.sw=S.y+1;if(!S.fv)S.fv=S.y;initWorld(S.seed,!!S.cfg.risk,S.sw,S.fv);let g=0;while(W.y<S.y&&g++<80)endYear();return S}
+function loadGame(o){S=o;S.opt=Object.assign(defOpt(),S.opt);if(!S.sw)S.sw=S.y+1;if(!S.fv)S.fv=S.y;if(!S.nv)S.nv=S.y+1;initWorld(S.seed,!!S.cfg.risk,S.sw,S.fv,S.nv);let g=0;while(W.y<S.y&&g++<80)endYear();return S}
 /* Zeit vorstellen, über den 1. Juli hinweg mit Saisonwechsel */
 function goTo(t){let sum=null;S.t=Math.max(S.t,Math.round(t));while(S.t>=W.b*1440){sum=closeSeason();endYear();startSeason()}return sum}
 function closeSeason(){const vs=S.visits.filter(v=>v.y===W.y),o={y:W.y,n:vs.length,g:vs.filter(v=>v.nw).length,km:Math.round(vs.reduce((s,v)=>s+(v.km||0),0)),left:S.money,goals:S.goals.map(g=>({x:goalTxt(g),ok:!!g.ok})),
@@ -67,7 +67,7 @@ function runTour(p){
 /* Auswertung */
 function stats(vs){const v=(vs||S.visits).filter(x=>!x.off),u=f=>new Set(v.map(f)).size;
   const land={},clubs={};v.forEach(x=>{land[x.cc]=(land[x.cc]||0)+1;clubs[x.h]=clubs[x.a]=1});
-  return{n:v.length,g:u(x=>x.g),vn:Object.keys(clubs).length,cc:u(x=>x.cc),ders:v.filter(x=>x.der).length,dn:u(x=>x.der?x.der[0]:'')-(v.some(x=>!x.der)?1:0),goals:v.reduce((s,x)=>s+x.s[0]+x.s[1],0),km:v.reduce((s,x)=>s+x.km,0),land,lv:l=>v.filter(x=>x.lv===l).length,v}}
+  return{n:v.length,g:u(x=>x.g),vn:Object.keys(clubs).length,cc:u(x=>x.cc),ders:v.filter(x=>x.der).length,dn:u(x=>x.der?dk(x.h,x.a):'')-(v.some(x=>!x.der)?1:0),goals:v.reduce((s,x)=>s+x.s[0]+x.s[1],0),km:v.reduce((s,x)=>s+x.km,0),land,lv:l=>v.filter(x=>x.lv===l).length,v}}
 const vbOf=v=>D.C[v.h][6]==='DE'?D.C[v.h][9]:null;
 const ligaDone=l=>{const T=W.T[l],n=T.filter(clubSeen).length;return[n,T.length]},ligaTeams=l=>{const T=W.T[l];return[T.filter(teamSeen).length,T.length]};
 const sameDay=v=>{const c={};v.forEach(x=>c[x.d]=(c[x.d]||0)+1);return Math.max(0,...Object.values(c))};
@@ -79,7 +79,7 @@ const ACH=[
 ['uk','British Isles','England, Schottland, Wales, Nordirland und Irland',s=>['ENG','SCO','WAL','NIR','IRL'].filter(c=>s.land[c]).length/5],['nord','Nordlicht','Ein Spiel nördlich des Polarkreises',s=>s.v.some(x=>x.lat>66.5)?1:0],['insel','Inselhopper','Spiele auf 4 Inseln oder Inselstaaten',s=>new Set(s.v.map(x=>land(x)).filter(l=>/^(IS|FO|MT|CY|SIZ|SAR|KOR|KRE|BAL|KAN|MAD|AZO|AX|IE)$/.test(l))).size/4],['zwerg','Zwergstaaten','Andorra, San Marino, Gibraltar und Luxemburg',s=>['AND','SMR','GIB','LUX'].filter(c=>s.land[c]).length/4],
 ['alle6','Pyramide','Alle sechs deutschen Ligastufen',s=>[1,2,3,4,5,6].filter(l=>s.v.some(x=>x.lv===l&&x.c==='DE')).length/6],['land','Alle Verbände','Ein Spiel in jedem der 21 Landesverbände',s=>new Set(s.v.map(vbOf).filter(Boolean)).size/21],
 ['v25','Bunter Haufen','25 verschiedene Vereine gesehen',s=>s.vn/25],['v100','Vereinsmeier','100 verschiedene Vereine gesehen',s=>s.vn/100],['v250','Wandelndes Lexikon','250 verschiedene Vereine gesehen',s=>s.vn/250],['blv','Alle Mann gesehen','Alle 18 aktuellen Bundesligisten gesehen',()=>{const[a,b]=ligaTeams('D1');return a/b}],['bl','Bundesliga komplett','Alle 18 aktuellen Bundesliga-Grounds',()=>{const[a,b]=ligaDone('D1');return a/b}],['l2','2. Liga komplett','Alle aktuellen Zweitliga-Grounds',()=>{const[a,b]=ligaDone('D2');return a/b}],['l3','3. Liga komplett','Alle aktuellen Drittliga-Grounds',()=>{const[a,b]=ligaDone('D3');return a/b}],['ol','Eine Oberliga komplett','Alle Grounds einer Oberliga',()=>Math.max(...Object.keys(D.L).filter(l=>D.L[l].l===5).map(l=>{const[a,b]=ligaDone(l);return a/b}))],
-['d1','Derbyluft','Erstes Derby',s=>s.ders],['d10','Derbysammler','10 verschiedene Derbys',s=>s.dn/10],['d30','Derbyarchiv','30 verschiedene Derbys',s=>s.dn/30],['dint','Hexenkessel','3 große Derbys im Ausland',s=>new Set(s.v.filter(x=>x.der&&x.der[1]===3&&x.cc!=='DE').map(x=>x.der[0])).size/3],
+['d1','Derbyluft','Erstes Derby',s=>s.ders],['d10','Derbysammler','10 verschiedene Derbys',s=>s.dn/10],['d30','Derbyarchiv','30 verschiedene Derbys',s=>s.dn/30],['dint','Hexenkessel','3 große Derbys im Ausland',s=>new Set(s.v.filter(x=>x.der&&x.der[1]===3&&x.cc!=='DE').map(x=>dk(x.h,x.a))).size/3],
 ['fin','Endspiel','Ein Pokalfinale',s=>s.v.filter(x=>x.rn==='Finale').length],['eur','Flutlichtabend','Ein Spiel im Europapokal',s=>s.v.filter(x=>x.c==='EU').length],
 ['tore','Torfestival','Ein Spiel mit 8 oder mehr Toren',s=>s.v.some(x=>x.s[0]+x.s[1]>=8)?1:Math.max(0,...s.v.map(x=>x.s[0]+x.s[1]))/8],['null','Geduldsprobe','Drei 0:0',s=>s.v.filter(x=>!x.s[0]&&!x.s[1]).length/3],['fam','Unter Freunden','Ein Spiel mit weniger als 60 Zuschauern',s=>s.v.some(x=>x.n<60)?1:0],['voll','Große Bühne','Ein Spiel mit mehr als 70.000 Zuschauern',s=>s.v.some(x=>x.n>70000)?1:0],
 ['regio','Mit Bummelzug','10 Spiele mit dem Regionalzug',s=>s.v.filter(x=>x.via==='regio').length/10],['km','Einmal um die Erde','40.000 Reisekilometer',s=>s.km/40000],['treu','Treue Seele','10 Spiele des Lieblingsvereins',s=>S.cfg.fav==null?0:s.v.filter(x=>x.h===S.cfg.fav||x.a===S.cfg.fav).length/10],['pech','Umsonst gefahren','Ein Spiel verpasst oder vor gesperrtem Platz gestanden',()=>S.visits.some(x=>x.off)?1:0]];
