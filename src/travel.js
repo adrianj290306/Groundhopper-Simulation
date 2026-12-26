@@ -84,7 +84,7 @@ function ticket(m){const dx=derOf(m),q=h01(m.i,'tx');let p,cc=D.C[m.h][6];
   else if(cc==='DE'){const l=lvOf(m.h);p=[0,29,21,16,13,9,6,5][Math.min(7,l)];if(isII(m.h))p=Math.min(p,8);if(m.k==='DFB')p*=1.25}
   else{p=TIX[cc]==null?8:TIX[cc];if(m.cup)p*=.8}
   if(m.rn!=='Finale')p*=.8+.4*h01('px'+m.h,'tk');   // jeder Verein hat sein eigenes Preisniveau
-  if(m.rn==='Finale')p*=m.k==='UCL'?3.4:m.c==='EU'?2.6:2.2;if(dx&&dx[3]>1)p*=1.2;const v=venue(m),n=crowd(m),full=v.cap>9000&&n>=v.cap*.975;let so=full&&q<.62;if(so)p=p*2.1+8;
+  if(m.rn==='Finale')p*=m.k==='UCL'?3.4:m.c==='EU'?2.6:2.2;if(dx&&dx[3]>1)p*=1.2;const v=venue(m),n=crowd(m),full=v.cap>9000&&n>=v.cap*.975;let so=full&&q<.62;if(so)p=p*2.1+8;p*=kPreis();
   return{p:Math.round(p),so,n,full}}
 /* Reiseplan: Spiele nacheinander, Heimweg zwischendurch oder Übernachten vor Ort */
 const T0=m=>m.d*1440+m.t, TE=m=>T0(m)+(m.cup&&!m.lp?140:115);
@@ -100,7 +100,7 @@ function segment(ms,cfg,o,from,car,li){                // home -> Spiele -> home
   for(let i=0;i<=ms.length;i++){
     const last=i===ms.length,m=ms[i],to=last?home:PL(m),dl=last?0:T0(m)-buf,key=last?'z'+ms[i-1].i+ms[i-1].d:m.i+m.d,M=modes(pos,to,last?Math.floor(t/1440):m.d,cfg);let best=null;const alt={},near=hav(pos.lat,pos.lon,to.lat,to.lon)<2.2&&pos!==home&&to!==home;
     const ks=car?['auto']:near?['fuss']:['regio','bahn','bus','flug'];if(near)M.fuss={m:'fuss',h:.45,eur:0,km:2,tx:''};
-    const sDay=last?Math.floor(t/1440):m.d;for(const k of ks){let x=M[k];if(!x||cfg.streik&&(k==='bahn'||k==='regio')&&sDay>=cfg.streik[0]&&sDay<=cfg.streik[1])continue;let dep,extra=0;if(car&&x.drive>10)extra=Math.floor((x.drive-.01)/10);const X=extra?{...x,h:x.h+extra*9.5}:x;
+    const sDay=last?Math.floor(t/1440):m.d;for(const k of ks){let x=M[k];if(!x||cfg.zu&&cfg.zu[k]&&sDay>=cfg.zu[k][0]&&sDay<=cfg.zu[k][1])continue;let dep,extra=0;if(car&&x.drive>10)extra=Math.floor((x.drive-.01)/10);const X=extra?{...x,h:x.h+extra*9.5}:x;
       dep=last?earliest(X,t):latest(X,t,dl);if(dep==null)continue;const arr=dep+X.h*60;
       const nb=pos===home?[]:nightDays(t+90,dep),na=last?[]:nightDays(arr,T0(m)),kind=o.bed==='auto'&&!car?'hostel':o.bed;
       let lc=0;nb.forEach(d=>lc+=lodging(pos,d,kind));na.forEach(d=>lc+=lodging(to,d,kind));for(let e=0;e<extra;e++)lc+=lodging(pos.cc&&pos!==home?pos:to,Math.floor(dep/1440),kind);
