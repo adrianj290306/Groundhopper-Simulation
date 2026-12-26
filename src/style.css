@@ -80,3 +80,5 @@ button.kt{cursor:pointer;border:4px solid var(--pet);background:repeating-linear
 .kh{background:#ffffff1f;border-radius:8px;padding:8px 12px;font-size:15px}
 @media(prefers-reduced-motion:no-preference){.kt.fl{animation:fl .35s ease-out}@keyframes fl{from{transform:rotateY(90deg)}}button.kt:hover{transform:translateY(-3px)}}
 .kt.we{border-color:var(--mut)}.kt.we b{color:var(--mut)}.kt.zu{border-color:var(--line)}
+
+.h2h{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}.h2h b{display:block;font-size:26px;line-height:1.1}.h2h span{font-size:13px;color:var(--mut);overflow-wrap:anywhere}

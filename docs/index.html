@@ -99,6 +99,8 @@ button.kt{cursor:pointer;border:4px solid var(--pet);background:repeating-linear
 @media(prefers-reduced-motion:no-preference){.kt.fl{animation:fl .35s ease-out}@keyframes fl{from{transform:rotateY(90deg)}}button.kt:hover{transform:translateY(-3px)}}
 .kt.we{border-color:var(--mut)}.kt.we b{color:var(--mut)}.kt.zu{border-color:var(--line)}
 
+.h2h{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}.h2h b{display:block;font-size:26px;line-height:1.1}.h2h span{font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+
 </style>
 </head>
 <body>
@@ -322,7 +324,7 @@ const drift=i=>(W.tr[i]||0)+(W.fo[i]||0);
 /* sw: ab dieser Saison schwanken die Stärken. Ältere Spielstände behalten so ihre Vergangenheit. */
 function neuDazu(k){for(const l in D.L)for(const i of D.L[l][k]||[])W.P[l].push(i)}
 function initWorld(seed,risk,sw,fv,nv,n2,lf){
-  W={seed,risk,sw:sw||2026,fv:fv||2025,nv:nv||2026,n2:n2||2026,lf:lfNeu(2026,lf),tr:{},fo:{},y:2026,str:D.C.map(c=>c[5]),T:{},P:{},S:{},hist:[]};TC.clear();
+  W={seed,risk,sw:sw||2026,fv:fv||2025,nv:nv||2026,n2:n2||2026,lf:lfNeu(2026,lf),tr:{},fo:{},y:2026,str:D.C.map(c=>c[5]),T:{},P:{},S:{},hist:[],erg:[],kx:[]};TC.clear();
   for(const l in D.L){W.T[l]=D.L[l].t.slice();W.P[l]=(D.L[l].pool||[]).slice()}
   if(W.nv<=2026)neuDazu('neu');if(W.n2<=2026)neuDazu('neu2');for(let i=3;i<=LIEF;i++)if(W.lf[i]<=2026)neuDazu('neu'+i);
   if(W.sw<=2026)shake(2026);
@@ -401,6 +403,12 @@ function icy(m){const d=new Date(m.d*864e5),x=d.getUTCMonth(),f=[1,.9,.28,.04,0,
 /* Landesverband und Heimatliga in Saison y, mit Berichtigungen ab Lieferung 4 */
 function verb(i,y){return D.VN[i]&&y>=W.lf[4]?D.VN[i][0]:D.C[i][9]}
 function heim(i,y){return D.VN[i]&&y>=W.lf[4]?D.VN[i][1]:D.C[i][10]}
+/* Direkter Vergleich aus Sicht von a: alle Spiele, laufende Saison nur wenn ok(Spiel), neueste zuerst. e = Elfmeterschießen, zählt als Unentschieden. */
+function duell(a,b,ok){const o=[],ids=new Set();
+  for(const A of W.erg)for(let i=0;i<A.length;i+=5)if(A[i]===a&&A[i+1]===b||A[i]===b&&A[i+1]===a){const s=A[i+3]&1023;o.push({h:A[i],a:A[i+1],d:A[i+2],s:[s>>5,s&31],e:A[i+3]>1023,k:W.kx[A[i+4]]})}
+  const live=m=>{if((m.h===a&&m.a===b||m.h===b&&m.a===a)&&!ids.has(m.i)&&ok(m)){ids.add(m.i);o.push({h:m.h,a:m.a,d:m.d,s:m.s,e:/i\. E/.test(m.x||''),k:m.k,i:m.i})}};
+  for(const l in W.S)for(const S of W.S[l])S.m.forEach(live);for(const k in W.cups)W.cups[k].all.forEach(live);
+  o.sort((x,y)=>y.d-x.d);const z={n:o.length,w:0,u:0,v:0,g:0,k:0,m:o};for(const m of o){const[x,y]=m.h===a?m.s:[m.s[1],m.s[0]];z.g+=x;z.k+=y;if(x>y)z.w++;else if(x<y)z.v++;else z.u++}return z}
 function endYear(){
   const y=W.y,H={y,ch:{},tab:{}};const ord={};
   for(const l in D.L){const S=W.S[l][0],o=finalOrder(S);H.ch[l]=o[0];if(D.L[l].l<=3)H.tab[l]=o;ord[D.L[l].c==='DE'?l:l]=o}
@@ -408,6 +416,9 @@ function endYear(){
   /* Abschlusstabellen und Pokale zum Nachlesen */
   const slim=S=>table(S,1e9).map(({f,...x})=>x);H.fin={};for(const l in D.L)H.fin[l]=slim(W.S[l][0]);H.cups={};for(const k in W.cups)if(!/^N-/.test(k)){const c=W.cups[k];H.cups[k]={k,n:c.n,all:c.all,lp:c.lp?slim(c.lp):0}}
   W.hist.push(H);
+  /* Alle Ergebnisse der Saison für den direkten Vergleich, fünf Zahlen je Spiel. Von Kalenderjahr-Ligen nur der beendete Jahrgang. */
+  {const M=new Set();for(const l in D.L)for(const m of W.S[l][0].m)M.add(m);for(const k in W.cups)if(!/^N-/.test(k))W.cups[k].all.forEach(m=>M.add(m));
+   const A=new Int32Array(M.size*5);let i=0;for(const m of M){let k=W.kx.indexOf(m.k);if(k<0)k=W.kx.push(m.k)-1;A[i++]=m.h;A[i++]=m.a;A[i++]=m.d;A[i++]=m.s[0]*32+m.s[1]+(/i\. E/.test(m.x||'')?1024:0);A[i++]=k}W.erg.push(A)}
   const eo={};for(const c of COEF){const l=c==='DE'?'D1':c;if(ord[l]){const cw=W.cups[c==='DE'?'DFB':'C-'+c],a=ord[l].slice();if(cw&&a.indexOf(cw.win)>5){a.splice(a.indexOf(cw.win),1);a.splice(5,0,cw.win)}eo[c]=a}}
   W.eu=euroEntries(eo);
   /* Landespokalsieger spielen nächste Saison im DFB-Pokal */
@@ -969,11 +980,18 @@ const lgOf=i=>{for(const l in W.T)if(W.T[l].includes(i))return l;return null};
 const curS=l=>{const s=W.S[l];return s.length>1&&s[0].m.every(m=>m.d<today())?s[1]:s[0]};
 const posOf=i=>{const l=lgOf(i);if(!l)return'spielt unterhalb der erfassten Ligen';const t=table(curS(l),today()),k=t.findIndex(x=>x.i===i);return k<0?D.L[l].n:t[0].sp?`${k+1}. in ${D.L[l].n}`:D.L[l].n};
 const form=i=>{const l=lgOf(i);if(!l)return'';const x=table(curS(l),today()).find(x=>x.i===i);return x?x.f.slice().sort((a,b)=>a[0]-b[0]).slice(-5).map(f=>f[1]).join(' '):''};
+/* Direkter Vergleich: Bilanz, letztes Spiel und die jüngsten Ergebnisse. m selbst zählt mit, wenn es schon gespielt ist, gilt aber nicht als letztes Spiel. */
+function duellHtml(m){const z=duell(m.h,m.a,known),A=esc(cN(m.h)),B=esc(cN(m.a)),l=z.m.filter(x=>x.i!==m.i),L=known(m)?l.find(x=>x.d<m.d):l[0],li=x=>`${esc(cN(x.h))} – ${esc(cN(x.a))} <strong>${x.s.join(':')}</strong>${x.e?' (Elfmeterschießen)':''}`,da=S.visits.filter(v=>!v.off&&(v.h===m.h&&v.a===m.a||v.h===m.a&&v.a===m.h)).length;
+  if(!z.n)return`<div class="st" style="gap:4px"><h3>Direkter Vergleich</h3><p class="mut sm">Die beiden sind sich in deiner Spielwelt noch nie begegnet. Gezählt wird ab Sommer 2026.</p></div>`;
+  return`<div class="st" id="h2h" style="gap:8px"><h3>Direkter Vergleich</h3><div class="h2h"><div><b>${z.w}</b><span>${z.w===1?'Sieg':'Siege'} ${A}</span></div><div><b>${z.u}</b><span>Unentschieden</span></div><div><b>${z.v}</b><span>${z.v===1?'Sieg':'Siege'} ${B}</span></div></div>
+  <p class="sm">${plu(z.n,'Spiel','Spiele')} seit 2026, Tore ${z.g}:${z.k}${da?`, du warst ${da===z.n?z.n===1?'dabei':'jedes Mal dabei':da+'-mal dabei'}`:''}. ${L?`${known(m)?'Davor zuletzt':'Zuletzt'} am <strong>${fDl(L.d)}</strong>.`:'Es war das erste Duell.'}</p>
+  ${l.slice(0,5).map(x=>`<div class="li"><span class="sm">${li(x)}</span><span class="mut sm r">${fS(x.d)}<br>${esc(compName(x.k))}</span></div>`).join('')}</div>`}
 function sMatch(m){const v=venue(m),d=derOf(m),h=homeAt(m.d),lk=locked(m),pa=known(m),t=ticket(m),M=modes(h,PL(m),m.d,S.cfg),f=frostP(m),V=S.visits.filter(x=>x.g===v.g&&!x.off);
   const ms=Object.values(M).filter(x=>x.m!=='auto'||S.cfg.car).sort((a,b)=>a.eur-b.eur);const sd=pa?S.visits.find(x=>x.i===m.i):null;
   open('match',`${esc(cN(m.h))} – ${esc(cN(m.a))}`,`${esc(cn(m))}<br>${fDl(m.d)}, ${hm(m.t)} Uhr`,`${pa?`<div class="res"><strong>${esc(cN(m.h))}</strong><b>${m.s[0]}:${m.s[1]}</b><strong>${esc(cN(m.a))}</strong><p>${m.x?m.x+'. ':''}${nf(t.n)} Zuschauer${sd&&!sd.off?', du warst dabei':''}</p></div>`:''}
   ${d?`<p><span class="tg d">${esc(d[0])}</span> ${['','Nachbarschaftsduell','Brisantes Derby','Eines der ganz großen Derbys'][d[3]]}</p>`:''}${!pa&&kampf(m).length?`<p>${kTags(m)}</p>`:''}${!pa&&six(m)?`<p><span class="tg s6">6-Punkte-Spiel</span> ${six(m)[0]}. gegen ${six(m)[1]}. der Tabelle</p>`:''}
   <div class="g2" style="gap:18px"><div class="st" style="gap:4px"><h3>Ground</h3><p>${esc(v.st||'Sportplatz in '+v.o)}</p><p class="mut sm">${esc(v.o)}, ${CN[v.cc]||''}${v.cap?`, ${nf(v.cap)} Plätze`:''}<br>${nf(dist(m))} km ${kDienst(m.d)?'von deinem Dienstort':'von zu Hause'}<br>${V.length?`Schon ${V.length}-mal besucht`:'Neuer Ground für deine Sammlung'}</p></div><div class="st" style="gap:4px"><h3>Tabelle</h3>${[m.h,m.a].map(i=>`<p class="sm"><button class="lk" data-a="club" data-v="${i}">${esc(cN(i))}</button><br><span class="mut">${esc(posOf(i))}${form(i)?', zuletzt '+form(i):''}</span>${phase(i)?` <span class="${phase(i)[1]>0?'good':'bad'}">${phase(i)[0]}</span>`:''}</p>`).join('')}</div></div>
+  ${duellHtml(m)}
   ${pa?'':`${apart(m)?`<p>Die beiden Teams liegen nur ${apart(m)} km auseinander.</p>`:''}${kNein(m)?`<p class="bad">Geht nicht: ${esc(kWarum(kNein(m)))}.</p>`:''}<p>${kT(m)?`<strong>${kT(m)}</strong>, der Eintritt ist frei.`:`Karte etwa <strong>${eur(grob(t.p))}</strong>`}${t.so&&!kT(m)?'. Ausverkauft, Karten nur auf dem Zweitmarkt.':''}${f>=.02?` <span class="bad">${Math.round(f*100)} % Risiko einer Platzsperre.</span>`:''}</p><div><h3>Hinfahrt von ${esc(h.n)}</h3>${ms.map(x=>`<div class="li"><span>${ML[x.m]}<span class="mut sm">${x.tx?', '+esc(x.tx):''}</span></span><span class="num r"><strong>${eur(x.eur)}</strong> <span class="mut sm">${hrs(x.h)}</span></span></div>`).join('')||'<p class="mut">Keine Verbindung gefunden.</p>'}</div>${lk?`<p class="bad">Für ${CN[v.cc]} gilt eine Reisewarnung. In den Einstellungen kannst du sie für das Spiel ignorieren.</p>`:`<div class="fl"><button class="b p" data-a="addm" data-k="${esc(mk(m))}">${isSel(m)?'Aus der Tour nehmen':'Zur Tour'}</button><button class="b" data-a="starm" data-k="${esc(mk(m))}">${isStar(m)?'Nicht mehr merken':'Merken'}</button></div>`}`}`)}
 const mini=(m,d)=>`<button class="ms${S.visits.some(v=>v.i===m.i&&!v.off)?' v':''}" data-a="match" data-k="${esc(mk(m))}"><span>${esc(cN(m.h))}</span><b>${known(m)?m.s.join(':')+(m.x?'*':''):d?fS(m.d).replace(/\.\d\d$/,'.'):hm(m.t)}</b><span>${esc(cN(m.a))}</span></button>`;
 /* Schicksalskarten */

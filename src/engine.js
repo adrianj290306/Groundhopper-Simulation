@@ -210,7 +210,7 @@ const drift=i=>(W.tr[i]||0)+(W.fo[i]||0);
 /* sw: ab dieser Saison schwanken die Stärken. Ältere Spielstände behalten so ihre Vergangenheit. */
 function neuDazu(k){for(const l in D.L)for(const i of D.L[l][k]||[])W.P[l].push(i)}
 function initWorld(seed,risk,sw,fv,nv,n2,lf){
-  W={seed,risk,sw:sw||2026,fv:fv||2025,nv:nv||2026,n2:n2||2026,lf:lfNeu(2026,lf),tr:{},fo:{},y:2026,str:D.C.map(c=>c[5]),T:{},P:{},S:{},hist:[]};TC.clear();
+  W={seed,risk,sw:sw||2026,fv:fv||2025,nv:nv||2026,n2:n2||2026,lf:lfNeu(2026,lf),tr:{},fo:{},y:2026,str:D.C.map(c=>c[5]),T:{},P:{},S:{},hist:[],erg:[],kx:[]};TC.clear();
   for(const l in D.L){W.T[l]=D.L[l].t.slice();W.P[l]=(D.L[l].pool||[]).slice()}
   if(W.nv<=2026)neuDazu('neu');if(W.n2<=2026)neuDazu('neu2');for(let i=3;i<=LIEF;i++)if(W.lf[i]<=2026)neuDazu('neu'+i);
   if(W.sw<=2026)shake(2026);
@@ -289,6 +289,12 @@ function icy(m){const d=new Date(m.d*864e5),x=d.getUTCMonth(),f=[1,.9,.28,.04,0,
 /* Landesverband und Heimatliga in Saison y, mit Berichtigungen ab Lieferung 4 */
 function verb(i,y){return D.VN[i]&&y>=W.lf[4]?D.VN[i][0]:D.C[i][9]}
 function heim(i,y){return D.VN[i]&&y>=W.lf[4]?D.VN[i][1]:D.C[i][10]}
+/* Direkter Vergleich aus Sicht von a: alle Spiele, laufende Saison nur wenn ok(Spiel), neueste zuerst. e = Elfmeterschießen, zählt als Unentschieden. */
+function duell(a,b,ok){const o=[],ids=new Set();
+  for(const A of W.erg)for(let i=0;i<A.length;i+=5)if(A[i]===a&&A[i+1]===b||A[i]===b&&A[i+1]===a){const s=A[i+3]&1023;o.push({h:A[i],a:A[i+1],d:A[i+2],s:[s>>5,s&31],e:A[i+3]>1023,k:W.kx[A[i+4]]})}
+  const live=m=>{if((m.h===a&&m.a===b||m.h===b&&m.a===a)&&!ids.has(m.i)&&ok(m)){ids.add(m.i);o.push({h:m.h,a:m.a,d:m.d,s:m.s,e:/i\. E/.test(m.x||''),k:m.k,i:m.i})}};
+  for(const l in W.S)for(const S of W.S[l])S.m.forEach(live);for(const k in W.cups)W.cups[k].all.forEach(live);
+  o.sort((x,y)=>y.d-x.d);const z={n:o.length,w:0,u:0,v:0,g:0,k:0,m:o};for(const m of o){const[x,y]=m.h===a?m.s:[m.s[1],m.s[0]];z.g+=x;z.k+=y;if(x>y)z.w++;else if(x<y)z.v++;else z.u++}return z}
 function endYear(){
   const y=W.y,H={y,ch:{},tab:{}};const ord={};
   for(const l in D.L){const S=W.S[l][0],o=finalOrder(S);H.ch[l]=o[0];if(D.L[l].l<=3)H.tab[l]=o;ord[D.L[l].c==='DE'?l:l]=o}
@@ -296,6 +302,9 @@ function endYear(){
   /* Abschlusstabellen und Pokale zum Nachlesen */
   const slim=S=>table(S,1e9).map(({f,...x})=>x);H.fin={};for(const l in D.L)H.fin[l]=slim(W.S[l][0]);H.cups={};for(const k in W.cups)if(!/^N-/.test(k)){const c=W.cups[k];H.cups[k]={k,n:c.n,all:c.all,lp:c.lp?slim(c.lp):0}}
   W.hist.push(H);
+  /* Alle Ergebnisse der Saison für den direkten Vergleich, fünf Zahlen je Spiel. Von Kalenderjahr-Ligen nur der beendete Jahrgang. */
+  {const M=new Set();for(const l in D.L)for(const m of W.S[l][0].m)M.add(m);for(const k in W.cups)if(!/^N-/.test(k))W.cups[k].all.forEach(m=>M.add(m));
+   const A=new Int32Array(M.size*5);let i=0;for(const m of M){let k=W.kx.indexOf(m.k);if(k<0)k=W.kx.push(m.k)-1;A[i++]=m.h;A[i++]=m.a;A[i++]=m.d;A[i++]=m.s[0]*32+m.s[1]+(/i\. E/.test(m.x||'')?1024:0);A[i++]=k}W.erg.push(A)}
   const eo={};for(const c of COEF){const l=c==='DE'?'D1':c;if(ord[l]){const cw=W.cups[c==='DE'?'DFB':'C-'+c],a=ord[l].slice();if(cw&&a.indexOf(cw.win)>5){a.splice(a.indexOf(cw.win),1);a.splice(5,0,cw.win)}eo[c]=a}}
   W.eu=euroEntries(eo);
   /* Landespokalsieger spielen nächste Saison im DFB-Pokal */
